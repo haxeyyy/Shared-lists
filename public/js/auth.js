@@ -1,39 +1,60 @@
-const form = document.getElementById('loginForm')
-          || document.getElementById('registrationForm');
+const form =
+  document.getElementById("loginForm") ||
+  document.getElementById("registrationForm");
 
 if (form) {
-  const isRegistration = form.id === 'registrationForm';
+  const isRegistration = form.id === "registrationForm";
 
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
 
-    const email = document.getElementById('email').value;
-    const password = document.getElementById('password').value;
-    const errorBox = document.getElementById('errorMessage');
-    errorBox.textContent = '';
+    const email = document.getElementById("email")?.value.trim() || "";
+    const password = document.getElementById("password")?.value || "";
+    const errorBox = document.getElementById("errorMessage");
+
+    if (errorBox) errorBox.textContent = "";
 
     const data = isRegistration
-      ? { name: document.getElementById('name').value, email, password }
+      ? {
+          name: document.getElementById("name")?.value.trim() || "",
+          email,
+          password
+        }
       : { email, password };
 
     try {
-      const action = isRegistration ? 'register' : 'login';
+      const action = isRegistration ? "register" : "login";
 
       const response = await fetch(`../api/auth.php?action=${action}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data)
       });
 
       const result = await response.json();
 
-      if (response.ok) {
-        window.location.href = isRegistration ? 'login.html' : 'dashboard.html';
-      } else {
-        errorBox.textContent = result.error || 'Request failed';
+      if (!response.ok) {
+        if (errorBox) {
+          errorBox.textContent = result.error || "Request failed";
+        }
+        return;
       }
-    } catch (error) {
-      errorBox.textContent = 'Server connection error';
+
+      if (isRegistration) {
+        window.location.href = "login.html";
+        return;
+      }
+
+      // The login API response includes result.user.name.
+      if (result.user?.name) {
+        sessionStorage.setItem("userName", result.user.name);
+      }
+
+      window.location.href = "dashboard.html";
+    } catch {
+      if (errorBox) {
+        errorBox.textContent = "Server connection error";
+      }
     }
   });
 }

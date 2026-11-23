@@ -1,83 +1,523 @@
-body {font-family: Arial, Helvetica, sans-serif;}
-form {
-  width: 35%;
-  margin: 0 auto 24px;
-  padding: 6px;
-  border: 3px solid #f1f1f1;
+/* Login page */
+.login-page {
+  min-height: 100vh;
+  margin: 0;
+  padding: 40px 20px;
+  box-sizing: border-box;
+  background-color: #f8f6ef;
+  color: #263d2d;
+  font-family: Arial, Helvetica, sans-serif;
 }
 
-h2 {
+.login-page form {
+  width: min(100%, 420px);
+  margin: 60px auto;
+  padding: 24px;
+  box-sizing: border-box;
+  border: 1px solid #e5e0d4;
+  border-radius: 8px;
+  background-color: #fffefa;
+}
+
+.login-page h2 {
   text-align: center;
+  color: #263d2d;
 }
 
-input[type=email], input[type=password] {
-border-radius: 16px;
-width: 100%;
-padding: 12px 20px;
-margin: 8px auto;
-display: block;
-border: 1px solid #ccc;
-box-sizing: border-box;
-}
-
-button {
-border-radius: 16px;
-display: block;
-background-color: #04AA6D;
-color: white;
-padding: 14px 20px;
-margin: 20px auto;
-border: none;
-cursor: pointer;
-width: 40%;
-}
-
-button:hover {
-opacity: 0.8;
-}
-
-.cancelbtn {
-width: auto;
-padding: 10px 18px;
-background-color: #f44336;
-}
-
-.imgcontainer {
-text-align: center;
-margin: 24px 0 12px 0;
-}
-
-img.logo {
-display: block;
-margin: 8px auto;
-width: 5%;
-}
-
-.container {
-padding: 16px;
-}
-
-span.psw {
-display: block;
-text-align: right;
-}
-
-span.register {
+.login-page input[type="email"],
+.login-page input[type="password"] {
   display: block;
-  text-align: center;
+  width: 100%;
+  margin: 8px auto 16px;
+  padding: 12px 16px;
+  box-sizing: border-box;
+  border: 1px solid #ccc;
+  border-radius: 16px;
 }
 
-label {
+.login-page input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  margin: 0 6px 0 0;
+  border-radius: 3px;
+  accent-color: #04AA6D;
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+.login-page label {
   display: block;
   width: 100%;
   margin: 8px auto 0;
   text-align: left;
 }
 
+.login-page button {
+  display: block;
+  width: 100%;
+  margin: 20px auto;
+  padding: 14px 20px;
+  border: none;
+  border-radius: 20px;
+  background-color: #04AA6D;
+  color: white;
+  cursor: pointer;
+}
+
+.login-page button:hover {
+  opacity: 0.8;
+}
+
+.login-page .cancelbtn {
+  width: auto;
+  padding: 10px 18px;
+  background-color: #db704d;
+}
+
+.login-page .imgcontainer {
+  margin: 12px 0 20px;
+  text-align: center;
+}
+
+.login-page img.logo {
+  display: block;
+  width: 50px;
+  margin: 8px auto;
+}
+
+.login-page .container {
+  padding: 16px 0;
+}
+
+.login-page span.psw {
+  display: block;
+  text-align: right;
+}
+
+.login-page span.register {
+  display: block;
+  text-align: center;
+}
+
+/* Signup page*/
+.signup-page {
+  min-height: 100vh;
+  margin: 0;
+  padding: 40px 20px;
+  box-sizing: border-box;
+  background-color: #f8f6ef;
+  color: #263d2d;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.signup-page form {
+  width: min(100%, 420px);
+  margin: 60px auto;
+  padding: 24px;
+  box-sizing: border-box;
+  border: 1px solid #e5e0d4;
+  border-radius: 8px;
+  background-color: #fffefa;
+}
+
+.signup-page h2 {
+  text-align: center;
+  color: #263d2d;
+}
+
+.signup-page input[name],
+.signup-page input[type="email"],
+.signup-page input[type="password"] {
+  display: block;
+  width: 100%;
+  margin: 8px auto 16px;
+  padding: 12px 16px;
+  box-sizing: border-box;
+  border: 1px solid #ccc;
+  border-radius: 16px;
+}
+
+.signup-page button {
+  display: block;
+  width: 100%;
+  margin: 20px auto;
+  padding: 14px 20px;
+  border: none;
+  border-radius: 20px;
+  background-color: #04AA6D;
+  color: white;
+  cursor: pointer;
+}
+
+.signup-page button:hover {
+  opacity: 0.8;
+}
+
+.signup-page .cancelbtn {
+  width: auto;
+  padding: 10px 18px;
+  border: 1px solid #d8ddd7;
+  border-radius: 20px;
+  background-color: transparent;
+  color: #263d2d;
+}
+
+.signup-page .cancelbtn:hover {
+  background-color: #f44336;
+}
+
+.signup-page .imgcontainer {
+  margin: 12px 0 20px;
+  text-align: center;
+}
+
+.signup-page img.logo {
+  display: block;
+  width: 50px;
+  margin: 8px auto;
+}
+
+.signup-page .container {
+  padding: 16px 0;
+  background-color: transparent;
+  border: none;
+}
+
+
+.signup-page span.psw {
+  display: block;
+  padding-top: 16px;
+  text-align: right;
+}
 
 @media screen and (max-width: 300px) {
-span.psw {
-display: block;
-float: none;
+  .signup-page span.psw {
+    float: none;
+  }
+
+  .signup-page .cancelbtn {
+    width: 100%;
+  }
 }
+
+
+/* Welcome page */
+.welcome-page {
+  margin: 0;
+  background-color: #f8f6ef;
+  color: #263d2d;
+  font-family: Arial, sans-serif;
+}
+
+.welcome-page main {
+  max-width: 700px;
+  margin: 110px auto;
+  padding: 20px;
+  text-align: center;
+}
+
+.welcome-page h1 {
+  margin: 15px 0;
+  font-size: 54px;
+}
+
+.welcome-page p {
+  max-width: 480px;
+  margin: 0 auto;
+  color: #68736a;
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+.welcome-page .buttons {
+  margin-top: 30px;
+}
+
+.welcome-page .signup {
+  display: inline-block;
+  padding: 13px 20px;
+  margin-right: 15px;
+  border-radius: 20px;
+  background-color: #04AA6D;
+  color: white;
+  text-decoration: none;
+}
+
+.welcome-page .login {
+  color: #04AA6D;
+  text-decoration: none;
+}
+
+@media (max-width: 600px) {
+  .welcome-page main {
+    margin-top: 70px;
+  }
+
+  .welcome-page h1 {
+    font-size: 42px;
+  }
+}
+
+/* Dashboard */
+.dashboard-page {
+  margin: 0;
+  background: #f8f6ef;
+  color: #263d2d;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.dashboard-page *,
+.dashboard-page *::before,
+.dashboard-page *::after {
+  box-sizing: border-box;
+}
+
+.dashboard-page header {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 22px 7%;
+}
+
+.dashboard-page .logo {
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.dashboard-page .account-menu {
+  position: relative;
+}
+
+.dashboard-page .avatar {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #04AA6D;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  list-style: none;
+}
+
+.dashboard-page .avatar::-webkit-details-marker {
+  display: none;
+}
+
+.dashboard-page .menu {
+  position: absolute;
+  z-index: 2;
+  top: 50px;
+  right: 0;
+  width: 170px;
+  padding: 8px;
+  border: 1px solid #e5e0d4;
+  border-radius: 8px;
+  background: #fffefa;
+}
+
+.dashboard-page .menu a {
+  display: block;
+  padding: 10px;
+  border-radius: 5px;
+  color: #263d2d;
+  text-decoration: none;
+}
+
+.dashboard-page .menu a:hover {
+  background: #f8f6ef;
+}
+
+.dashboard-page main {
+  max-width: 1000px;
+  margin: 50px auto;
+  padding: 0 24px;
+}
+
+.dashboard-page h1 {
+  margin-bottom: 8px;
+  font-size: 36px;
+}
+
+.dashboard-page .subtitle {
+  margin: 0 0 32px;
+  color: #68736a;
+}
+
+.dashboard-page .list-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.dashboard-page .list-card {
+  overflow: hidden;
+  border: 1px solid #e5e0d4;
+  border-radius: 4px;
+  background: #fffefa;
+}
+
+.dashboard-page .list-heading {
+  padding: 18px;
+}
+
+.dashboard-page .list-heading h2 {
+  margin: 8px 0 4px;
+  font-size: 21px;
+}
+
+.dashboard-page .list-heading p {
+  margin: 0;
+  font-size: 13px;
+  opacity: 0.75;
+}
+
+.dashboard-page .category {
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.dashboard-page .groceries .list-heading {
+  background: #e7f1e5;
+  border-bottom: 2px solid #b9d1b7;
+}
+
+/* Chores list: yellow note */
+.dashboard-page .chores {
+  overflow: hidden;
+  border: none;
+  border-radius: 2px;
+  background-color: #fff3bf;
+  background-image: radial-gradient(
+    circle at 50% 14px,
+    #db704d 0 5px,
+    transparent 6px
+  );
+  box-shadow: 2px 5px 10px #263d2d22;
+  transform: rotate(-1deg);
+}
+
+.dashboard-page .chores .list-heading {
+  padding-top: 28px;
+  border-bottom: 1px dashed #e5d58e;
+  background: transparent;
+}
+
+.dashboard-page .chores .items {
+  background: transparent;
+}
+
+.dashboard-page .chores .list-footer {
+  border-top: 1px dashed #e5d58e;
+}
+
+/* Study list: notebook paper */
+.dashboard-page .study {
+  border-color: #bdd0e2;
+  background-color: #f5f8fc;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 36px,
+    #dce7f1 37px,
+    transparent 38px
+  );
+}
+
+.dashboard-page .study .list-heading {
+  background: #e7eff8;
+  border-bottom: 2px solid #bdd0e2;
+}
+
+.dashboard-page .study .list-footer {
+  margin-left: 12px;
+  border-left: 3px solid #d58c8c;
+  padding-left: 15px;
+}
+
+.dashboard-page .items {
+  padding: 8px 18px 16px;
+}
+
+.dashboard-page .study .items {
+  margin-left: 12px;
+  border-left: 3px solid #d58c8c;
+}
+
+.dashboard-page .item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 37px;
+  color: #465248;
+  font-size: 14px;
+}
+
+.dashboard-page .checkbox {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  border: 1.5px solid #9ca99b;
+  border-radius: 3px;
+  background: #fffefa;
+}
+
+.dashboard-page .item.done {
+  color: #929a91;
+  text-decoration: line-through;
+}
+
+.dashboard-page .item.done .checkbox {
+  display: grid;
+  place-items: center;
+  border-color: #04AA6D;
+  background: #04AA6D;
+}
+
+.dashboard-page .item.done .checkbox::after {
+  content: "✓";
+  color: white;
+  font-size: 12px;
+}
+
+.dashboard-page .list-footer {
+  padding: 11px 18px;
+  border-top: 1px solid #eeeae1;
+  color: #68736a;
+  font-size: 12px;
+}
+
+/* Torn bottom edge for the grocery list */
+.dashboard-page .groceries.torn {
+  overflow: visible;
+  border: none;
+  border-radius: 0;
+  padding-bottom: 24px;
+  filter: drop-shadow(0 2px 2px #263d2d1a);
+  clip-path: polygon(
+    0 0, 100% 0, 100% 97%,
+    94% 99%, 88% 96%, 81% 100%,
+    74% 97%, 68% 100%, 60% 96%,
+    53% 99%, 45% 96%, 38% 100%,
+    30% 97%, 23% 100%, 15% 96%,
+    8% 99%, 0 97%
+  );
+}
+
+@media (max-width: 750px) {
+  .dashboard-page .list-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-page main {
+    margin-top: 30px;
+  }
+
+  .dashboard-page .chores {
+    transform: none;
+  }
 }
