@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/dashboard.js" defer></script>
+  <title>Dashboard - Shared Lists</title>
+</head>
+
+<body class="dashboard-page">
+  <header>
+
+    <details class="account-menu">
+      <summary class="avatar" aria-label="Open account menu" id="user-avatar">?</summary>
+      <nav class="menu">
+        <a href="profile.html">My profile</a>
+        <a href="settings.html">Settings</a>
+        <a href="index.html" id="logout-link">Log out</a>
+      </nav>
+    </details>
+  </header>
+
+  <main>
+    <h1>Your lists</h1>
+    <p class="subtitle">Lists you own or have been invited to.</p>
+
+    <section class="list-grid" aria-label="Your lists">
+      <article class="list-card groceries torn">
+        <div class="list-heading">
+          <span class="category">Groceries</span>
+          <h2>Weekly groceries</h2>
+          <p>Shared with Alex and Sam</p>
+        </div>
+
+        <div class="items">
+          <div class="item done"><span class="checkbox"></span>Fresh bread</div>
+          <div class="item"><span class="checkbox"></span>Apples</div>
+          <div class="item"><span class="checkbox"></span>Milk</div>
+          <div class="item"><span class="checkbox"></span>Pasta</div>
+          <div class="item"><span class="checkbox"></span>Yogurt</div>
+          <div class="item"><span class="checkbox"></span>Rice</div>
+        </div>
+
+        <div class="list-footer">1 of 6 items completed</div>
+      </article>
+
+      <article class="list-card chores">
+        <div class="list-heading">
+          <span class="category">Household chores</span>
+          <h2>Things to do at home</h2>
+          <p>Shared with the household</p>
+        </div>
+
+        <div class="items">
+          <div class="item"><span class="checkbox"></span>Water the plants</div>
+          <div class="item done"><span class="checkbox"></span>Take out recycling</div>
+          <div class="item"><span class="checkbox"></span>Clean the kitchen</div>
+          <div class="item"><span class="checkbox"></span>Vacuum the living room</div>
+          <div class="item"><span class="checkbox"></span>Wash the towels</div>
+        </div>
+
+        <div class="list-footer">1 of 5 items completed</div>
+      </article>
+
+      <article class="list-card study">
+        <div class="list-heading">
+          <span class="category">Study</span>
+          <h2>Group project</h2>
+          <p>Shared with your project team</p>
+        </div>
+
+        <div class="items">
+          <div class="item done"><span class="checkbox"></span>Choose a topic</div>
+          <div class="item done"><span class="checkbox"></span>Find sources</div>
+          <div class="item"><span class="checkbox"></span>Write the introduction</div>
+          <div class="item"><span class="checkbox"></span>Make slides</div>
+          <div class="item"><span class="checkbox"></span>Practice the presentation</div>
+        </div>
+
+        <div class="list-footer">2 of 5 items completed</div>
+      </article>
+    </section>
+  </main>
+</body>
+</html>
