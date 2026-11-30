@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/create-list.js" defer></script>
+  <title>Create a List - Shared Lists</title>
+</head>
+
+<body class="create-list-page">
+  <header class="create-header">
+    <a class="back-link" href="dashboard.html">← Your lists</a>
+  </header>
+
+  <main>
+    <h1>Create a list</h1>
+    <p class="subtitle">Choose a style for your list, then add its items.</p>
+
+    <form id="create-list-form">
+      <fieldset class="category-picker">
+        <legend>Choose a category</legend>
+
+        <div class="category-grid">
+  <label class="category-option groceries-option">
+    <input type="radio" name="category_id" value="2" required>
+    <span class="category-card">
+      <span class="category-label">Groceries</span>
+      <strong>Grocery list</strong>
+      <span class="category-description">
+        A fresh-paper look for groceries.
+      </span>
+    </span>
+  </label>
+
+  <label class="category-option chores-option">
+    <input type="radio" name="category_id" value="3" required>
+    <span class="category-card">
+      <span class="category-label">Household chores</span>
+      <strong>Things to do</strong>
+      <span class="category-description">
+        A cheerful sticky-note style for tasks.
+      </span>
+    </span>
+  </label>
+
+  <label class="category-option study-option">
+    <input type="radio" name="category_id" value="5" required>
+    <span class="category-card">
+      <span class="category-label">Study</span>
+      <strong>Project checklist</strong>
+      <span class="category-description">
+        Notebook paper for study and projects.
+      </span>
+    </span>
+  </label>
+</div>
+
+      </fieldset>
+
+      <div class="form-fields">
+        <label for="list-name">List name</label>
+        <input
+          type="text"
+          id="list-name"
+          name="name"
+          maxlength="150"
+          required
+          autocomplete="off"
+          placeholder="For example, Weekly groceries"
+        >
+
+        <label for="description">
+          Description <span>(optional)</span>
+        </label>
+        <textarea
+          id="description"
+          name="description"
+          rows="4"
+          maxlength="500"
+          placeholder="What is this list for?"
+        ></textarea>
+
+        <fieldset class="items-fieldset">
+          <legend>List items</legend>
+          <p>Add things you want to check off later.</p>
+
+          <div id="item-inputs">
+            <div class="item-input-row">
+              <label class="visually-hidden" for="item-1">Item 1</label>
+              <input
+                type="text"
+                id="item-1"
+                name="items[]"
+                maxlength="200"
+                placeholder="For example, Fresh bread"
+              >
+              <button
+                type="button"
+                class="remove-item-button"
+                aria-label="Remove item 1"
+              >Remove</button>
+            </div>
+          </div>
+
+          <button type="button" id="add-item-button" class="add-item-button">
+            + Add another item
+          </button>
+        </fieldset>
+
+        <p id="form-status" role="status" aria-live="polite"></p>
+
+        <div class="form-actions">
+          <a class="cancel-link" href="dashboard.html">Cancel</a>
+          <button type="submit" id="submit-button">Create list</button>
+        </div>
+      </div>
+    </form>
+  </main>
+</body>
+</html>

@@ -508,6 +508,12 @@
   );
 }
 
+.dashboard-page .shopping .list-heading {
+  background: #e7f1e5;
+  border-bottom: 2px solid #b9d1b7;
+}
+
+
 @media (max-width: 750px) {
   .dashboard-page .list-grid {
     grid-template-columns: 1fr;
@@ -519,5 +525,273 @@
 
   .dashboard-page .chores {
     transform: none;
+  }
+}
+
+/* Interactive checkboxes on the dashboard */
+.dashboard-page .item input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  margin: 0;
+  accent-color: #04AA6D;
+  cursor: pointer;
+}
+
+.dashboard-page .item input[type="checkbox"]:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.dashboard-page .item input[type="checkbox"]:focus-visible {
+  outline: 2px solid #263d2d;
+  outline-offset: 3px;
+}
+
+/* Keep the item text crossed out when completed */
+.dashboard-page .item.done span {
+  color: #929a91;
+  text-decoration: line-through;
+}
+
+/* Create-list page */
+.create-list-page {
+  min-height: 100vh;
+  margin: 0;
+  background: #f8f6ef;
+  color: #263d2d;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.create-list-page *,
+.create-list-page *::before,
+.create-list-page *::after {
+  box-sizing: border-box;
+}
+
+.create-list-page .create-header {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 22px 24px;
+}
+
+.create-list-page .back-link,
+.create-list-page .cancel-link {
+  color: #04AA6D;
+  text-decoration: none;
+}
+
+.create-list-page .back-link:hover,
+.create-list-page .cancel-link:hover {
+  text-decoration: underline;
+}
+
+.create-list-page main {
+  max-width: 1000px;
+  margin: 30px auto 60px;
+  padding: 0 24px;
+}
+
+.create-list-page h1 {
+  margin: 0 0 8px;
+  font-size: 36px;
+}
+
+.create-list-page .subtitle {
+  margin: 0 0 30px;
+  color: #68736a;
+}
+
+.create-list-page .category-picker {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.create-list-page .category-picker legend {
+  margin-bottom: 14px;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.create-list-page .category-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.create-list-page .category-option {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+
+.create-list-page .category-option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.create-list-page .category-card {
+  display: flex;
+  min-height: 175px;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  border: 2px solid #e5e0d4;
+  border-radius: 6px;
+  background: #fffefa;
+  box-shadow: 2px 5px 10px #263d2d12;
+  transition: border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+}
+
+.create-list-page .category-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 2px 7px 13px #263d2d20;
+}
+
+.create-list-page .category-option input:checked + .category-card {
+  border-color: #04AA6D;
+  box-shadow: 0 0 0 3px #04aa6d24;
+}
+
+.create-list-page .category-option input:focus-visible + .category-card {
+  outline: 3px solid #263d2d;
+  outline-offset: 3px;
+}
+
+.create-list-page .category-label {
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.create-list-page .category-card strong {
+  font-size: 20px;
+}
+
+.create-list-page .category-description {
+  color: #68736a;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.create-list-page .groceries-option .category-card {
+  border-bottom: 4px solid #b9d1b7;
+  background: #e7f1e5;
+}
+
+.create-list-page .chores-option .category-card {
+  border: 0;
+  border-radius: 2px;
+  background-color: #fff3bf;
+  background-image: radial-gradient(circle at 50% 14px, #db704d 0 5px, transparent 6px);
+  box-shadow: 2px 5px 10px #263d2d22;
+  transform: rotate(-1deg);
+}
+
+.create-list-page .chores-option .category-card:hover {
+  transform: rotate(-1deg) translateY(-2px);
+}
+
+.create-list-page .study-option .category-card {
+  border-color: #bdd0e2;
+  background-color: #f5f8fc;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 36px,
+    #dce7f1 37px,
+    transparent 38px
+  );
+}
+
+.create-list-page .form-fields {
+  max-width: 620px;
+  margin-top: 32px;
+}
+
+.create-list-page .form-fields > label {
+  display: block;
+  margin: 18px 0 8px;
+  font-weight: bold;
+}
+
+.create-list-page .form-fields > label span {
+  color: #68736a;
+  font-weight: normal;
+}
+
+.create-list-page input[type="text"],
+.create-list-page textarea {
+  display: block;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background: #fffefa;
+  color: #263d2d;
+  font: inherit;
+}
+
+.create-list-page textarea {
+  resize: vertical;
+}
+
+.create-list-page input[type="text"]:focus,
+.create-list-page textarea:focus {
+  border-color: #04AA6D;
+  outline: 2px solid #04aa6d30;
+}
+
+.create-list-page .form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 20px;
+  margin-top: 22px;
+}
+
+.create-list-page button {
+  padding: 13px 22px;
+  border: 0;
+  border-radius: 20px;
+  background: #04AA6D;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+
+.create-list-page button:hover {
+  opacity: 0.85;
+}
+
+.create-list-page button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.create-list-page #form-status {
+  min-height: 1.4em;
+  color: #9b352b;
+}
+
+@media (max-width: 750px) {
+  .create-list-page .category-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .create-list-page .chores-option .category-card {
+    transform: none;
+  }
+
+  .create-list-page .chores-option .category-card:hover {
+    transform: translateY(-2px);
+  }
+
+  .create-list-page main {
+    margin-top: 20px;
   }
 }
