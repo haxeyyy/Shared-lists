@@ -1,5 +1,9 @@
-const LISTS_API_URL = "../../api/lists.php";
-const ITEMS_API_URL = "../../api/items.php";
+const BASE_PATH = window.location.pathname.includes("/shared-lists/")
+  ? "/shared-lists"
+  : "";
+
+const LISTS_API_URL = `${BASE_PATH}/api/lists.php`;
+const ITEMS_API_URL = `${BASE_PATH}/api/items.php`;
 
 const avatar = document.getElementById("user-avatar");
 const listGrid = document.getElementById("list-grid");
@@ -17,21 +21,31 @@ logoutLink?.addEventListener("click", () => {
 
 function getCategoryClass(list) {
   switch (Number(list.category_id)) {
-    case 1: return "shopping";
-    case 2: return "groceries";
-    case 3: return "chores";
-    case 5: return "study";
-    default: return "";
+    case 1:
+      return "shopping";
+    case 2:
+      return "groceries";
+    case 3:
+      return "chores";
+    case 5:
+      return "study";
+    default:
+      return "";
   }
 }
 
 function getCategoryName(list) {
   switch (Number(list.category_id)) {
-    case 1: return "Shopping";
-    case 2: return "Groceries";
-    case 3: return "Household Chores";
-    case 5: return "Study";
-    default: return list.category_name || "List";
+    case 1:
+      return "Shopping";
+    case 2:
+      return "Groceries";
+    case 3:
+      return "Household Chores";
+    case 5:
+      return "Study";
+    default:
+      return list.category_name || "List";
   }
 }
 
@@ -60,9 +74,9 @@ async function requestJson(url, options = {}) {
     credentials: "same-origin",
     headers: {
       Accept: "application/json",
-      ...(options.body ? { "Content-Type": "application/json" } : {})
+      ...(options.body ? { "Content-Type": "application/json" } : {}),
     },
-    ...options
+    ...options,
   });
 
   const data = await response.json().catch(() => ({}));
@@ -81,26 +95,21 @@ function itemPayload(item, overrides = {}) {
     unit: item.unit || "pcs",
     description: item.description ?? null,
     priority: item.priority || "Medium",
-    status: overrides.status ?? item.status ?? "Pending"
+    status: overrides.status ?? item.status ?? "Pending",
   };
 }
 
 async function saveItem(item, overrides) {
-  await requestJson(
-    `${ITEMS_API_URL}?id=${encodeURIComponent(item.id)}`,
-    {
-      method: "PATCH",
-      body: JSON.stringify(itemPayload(item, overrides))
-    }
-  );
+  await requestJson(`${ITEMS_API_URL}?id=${encodeURIComponent(item.id)}`, {
+    method: "PATCH",
+    body: JSON.stringify(itemPayload(item, overrides)),
+  });
 
   Object.assign(item, overrides);
 }
 
 function updateFooter(items, footer) {
-  const completed = items.filter(
-    (item) => item.status === "Completed"
-  ).length;
+  const completed = items.filter((item) => item.status === "Completed").length;
 
   footer.textContent = `${completed} of ${items.length} items completed`;
 }
@@ -114,10 +123,15 @@ function makeItemRow(item, items, footer) {
   checkbox.checked = item.status === "Completed";
   checkbox.setAttribute(
     "aria-label",
-    `Mark ${item.name || "item"} as completed`
+    `Mark ${item.name || "item"} as completed`,
   );
 
-  const name = addTextElement(row, "span", "item-name", item.name || "Unnamed item");
+  const name = addTextElement(
+    row,
+    "span",
+    "item-name",
+    item.name || "Unnamed item",
+  );
   name.title = "Click to edit";
   name.tabIndex = 0;
 
@@ -204,7 +218,7 @@ function makeItemRow(item, items, footer) {
       try {
         await requestJson(
           `${ITEMS_API_URL}?id=${encodeURIComponent(item.id)}`,
-          { method: "DELETE" }
+          { method: "DELETE" },
         );
 
         const index = items.indexOf(item);
@@ -215,7 +229,7 @@ function makeItemRow(item, items, footer) {
       } catch (error) {
         window.alert(error.message || "Could not delete the item.");
       }
-    }
+    },
   );
 
   row.prepend(checkbox);
@@ -237,8 +251,8 @@ async function addItemToList(list, items, itemsContainer, footer) {
       method: "POST",
       body: JSON.stringify({
         list_id: Number(list.id),
-        name: trimmedName
-      })
+        name: trimmedName,
+      }),
     });
 
     const newItem = {
@@ -248,7 +262,7 @@ async function addItemToList(list, items, itemsContainer, footer) {
       unit: "pcs",
       description: null,
       priority: "Medium",
-      status: "Pending"
+      status: "Pending",
     };
 
     items.push(newItem);
@@ -278,14 +292,18 @@ function renderList(list) {
     `Delete list ${list.name || ""}`,
     "icon-button trash-button list-trash-button",
     async () => {
-      if (!window.confirm(`Delete "${list.name}" and its items? This cannot be undone.`)) {
+      if (
+        !window.confirm(
+          `Delete "${list.name}" and its items? This cannot be undone.`,
+        )
+      ) {
         return;
       }
 
       try {
         await requestJson(
           `${LISTS_API_URL}?id=${encodeURIComponent(list.id)}`,
-          { method: "DELETE" }
+          { method: "DELETE" },
         );
 
         card.remove();
@@ -296,7 +314,7 @@ function renderList(list) {
       } catch (error) {
         window.alert(error.message || "Could not delete the list.");
       }
-    }
+    },
   );
 
   heading.appendChild(titleRow);
@@ -326,7 +344,7 @@ function renderList(list) {
     "+",
     `Add item to ${list.name || "list"}`,
     "icon-button add-item-button",
-    () => addItemToList(list, items, itemsContainer, footer)
+    () => addItemToList(list, items, itemsContainer, footer),
   );
 
   listGrid.appendChild(card);
@@ -349,7 +367,7 @@ async function loadLists() {
     for (const list of lists) {
       try {
         const itemData = await requestJson(
-          `${ITEMS_API_URL}?list_id=${encodeURIComponent(list.id)}`
+          `${ITEMS_API_URL}?list_id=${encodeURIComponent(list.id)}`,
         );
         list.items = Array.isArray(itemData.items) ? itemData.items : [];
       } catch (error) {
@@ -365,7 +383,7 @@ async function loadLists() {
       listGrid,
       "p",
       "",
-      "Could not load your lists. Please try again."
+      "Could not load your lists. Please try again.",
     );
     console.error("Could not load lists:", error);
   }

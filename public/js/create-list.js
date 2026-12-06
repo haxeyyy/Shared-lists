@@ -1,5 +1,9 @@
-const API_URL = "../../api/lists.php";
-const ITEMS_API_URL = "../../api/items.php";
+const BASE_PATH = window.location.pathname.includes("/shared-lists/")
+  ? "/shared-lists"
+  : "";
+
+const API_URL = `${BASE_PATH}/api/lists.php`;
+const ITEMS_API_URL = `${BASE_PATH}/api/items.php`;
 const DASHBOARD_URL = "dashboard.html";
 
 const form = document.getElementById("create-list-form");
@@ -10,28 +14,27 @@ const submitButton = document.getElementById("submit-button");
 
 const paperPreview = document.getElementById("paper-preview");
 
-document
-  .querySelectorAll('input[name="category_id"]')
-  .forEach((radio) => {
-    radio.addEventListener("change", () => {
-      if (!paperPreview) return;
+document.querySelectorAll('input[name="category_id"]').forEach((radio) => {
+  radio.addEventListener("change", () => {
+    if (!paperPreview) return;
 
-      paperPreview.classList.remove(
-        "paper-groceries",
-        "paper-chores",
-        "paper-study"
-      );
+    paperPreview.classList.remove(
+      "paper-groceries",
+      "paper-chores",
+      "paper-study",
+    );
 
-      const styleByCategory = {
-        2: "paper-groceries",
-        3: "paper-chores",
-        5: "paper-study"
-      };
+    const styleByCategory = {
+      2: "paper-groceries",
+      3: "paper-chores",
+      5: "paper-study",
+    };
 
-      paperPreview.classList.add(styleByCategory[radio.value] || "paper-groceries");
-    });
+    paperPreview.classList.add(
+      styleByCategory[radio.value] || "paper-groceries",
+    );
   });
-
+});
 
 function updateItemRows() {
   if (!itemInputs) return;
@@ -92,9 +95,9 @@ async function postJson(url, body) {
     credentials: "same-origin",
     headers: {
       "Content-Type": "application/json",
-      Accept: "application/json"
+      Accept: "application/json",
     },
-    body: JSON.stringify(body)
+    body: JSON.stringify(body),
   });
 
   const data = await response.json().catch(() => ({}));
@@ -139,8 +142,7 @@ form?.addEventListener("submit", async (event) => {
   const formData = new FormData(form);
   const name = String(formData.get("name") || "").trim();
   const categoryId = Number(formData.get("category_id"));
-  const description =
-    String(formData.get("description") || "").trim() || null;
+  const description = String(formData.get("description") || "").trim() || null;
 
   const items = [...form.querySelectorAll('input[name="items[]"]')]
     .map((input) => input.value.trim())
@@ -159,19 +161,21 @@ form?.addEventListener("submit", async (event) => {
     const listData = await postJson(API_URL, {
       name,
       category_id: categoryId,
-      description
+      description,
     });
 
     const listId = Number(listData.id);
 
     if (!Number.isInteger(listId) || listId <= 0) {
-      throw new Error("The list was created, but the server did not return its ID.");
+      throw new Error(
+        "The list was created, but the server did not return its ID.",
+      );
     }
 
     for (const itemName of items) {
       await postJson(ITEMS_API_URL, {
         list_id: listId,
-        name: itemName
+        name: itemName,
       });
     }
 
