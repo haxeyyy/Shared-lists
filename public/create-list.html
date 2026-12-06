@@ -14,106 +14,104 @@
   </header>
 
   <main>
-    <h1>Create a list</h1>
-    <p class="subtitle">Choose a style for your list, then add its items.</p>
+    <h1>Start a new list</h1>
+    <p class="subtitle">Pick your paper, then write your list.</p>
 
     <form id="create-list-form">
       <fieldset class="category-picker">
-        <legend>Choose a category</legend>
+        <legend>Choose your list style</legend>
 
         <div class="category-grid">
-  <label class="category-option groceries-option">
-    <input type="radio" name="category_id" value="2" required>
-    <span class="category-card">
-      <span class="category-label">Groceries</span>
-      <strong>Grocery list</strong>
-      <span class="category-description">
-        A fresh-paper look for groceries.
-      </span>
-    </span>
-  </label>
+          <label class="category-option groceries-option">
+            <input type="radio" name="category_id" value="2" required>
+            <span class="category-card">
+              <span class="category-label">Groceries</span>
+              <strong>Fresh paper</strong>
+              <span class="category-description">A clean, soft green page.</span>
+            </span>
+          </label>
 
-  <label class="category-option chores-option">
-    <input type="radio" name="category_id" value="3" required>
-    <span class="category-card">
-      <span class="category-label">Household chores</span>
-      <strong>Things to do</strong>
-      <span class="category-description">
-        A cheerful sticky-note style for tasks.
-      </span>
-    </span>
-  </label>
+          <label class="category-option chores-option">
+            <input type="radio" name="category_id" value="3" required>
+            <span class="category-card">
+              <span class="category-label">Household chores</span>
+              <strong>Sticky note</strong>
+              <span class="category-description">A sunny note for things to do.</span>
+            </span>
+          </label>
 
-  <label class="category-option study-option">
-    <input type="radio" name="category_id" value="5" required>
-    <span class="category-card">
-      <span class="category-label">Study</span>
-      <strong>Project checklist</strong>
-      <span class="category-description">
-        Notebook paper for study and projects.
-      </span>
-    </span>
-  </label>
-</div>
-
+          <label class="category-option study-option">
+            <input type="radio" name="category_id" value="5" required>
+            <span class="category-card">
+              <span class="category-label">Study</span>
+              <strong>Notebook</strong>
+              <span class="category-description">Lined paper for plans and projects.</span>
+            </span>
+          </label>
+        </div>
       </fieldset>
 
-      <div class="form-fields">
-        <label for="list-name">List name</label>
-        <input
-          type="text"
-          id="list-name"
-          name="name"
-          maxlength="150"
-          required
-          autocomplete="off"
-          placeholder="For example, Weekly groceries"
-        >
+      <section class="paper-preview paper-groceries" id="paper-preview" aria-label="List preview">
+        <div class="paper-content">
+          <label class="paper-label" for="list-name">My list</label>
+          <input
+            type="text"
+            id="list-name"
+            name="name"
+            maxlength="150"
+            required
+            autocomplete="off"
+            placeholder="Give your list a name"
+          >
 
-        <label for="description">
-          Description <span>(optional)</span>
-        </label>
-        <textarea
-          id="description"
-          name="description"
-          rows="4"
-          maxlength="500"
-          placeholder="What is this list for?"
-        ></textarea>
+          <label class="paper-label description-label" for="description">
+            A little note <span>(optional)</span>
+          </label>
+          <textarea
+            id="description"
+            name="description"
+            rows="2"
+            maxlength="500"
+            placeholder="What is this list for?"
+          ></textarea>
 
-        <fieldset class="items-fieldset">
-          <legend>List items</legend>
-          <p>Add things you want to check off later.</p>
-
-          <div id="item-inputs">
-            <div class="item-input-row">
-              <label class="visually-hidden" for="item-1">Item 1</label>
-              <input
-                type="text"
-                id="item-1"
-                name="items[]"
-                maxlength="200"
-                placeholder="For example, Fresh bread"
-              >
-              <button
-                type="button"
-                class="remove-item-button"
-                aria-label="Remove item 1"
-              >Remove</button>
+          <div class="paper-items">
+            <div class="paper-items-heading">
+              <h2>Things to remember</h2>
+              <p>Add one item on each line.</p>
             </div>
+
+            <div id="item-inputs">
+              <div class="item-input-row">
+                <span class="paper-checkbox" aria-hidden="true"></span>
+                <label class="visually-hidden" for="item-1">Item 1</label>
+                <input
+                  type="text"
+                  id="item-1"
+                  name="items[]"
+                  maxlength="200"
+                  placeholder="Write an item"
+                >
+                <button
+                  type="button"
+                  class="remove-item-button"
+                  aria-label="Remove item 1"
+                >×</button>
+              </div>
+            </div>
+
+            <button type="button" id="add-item-button" class="add-item-button">
+              <span aria-hidden="true">+</span> Add a line
+            </button>
           </div>
-
-          <button type="button" id="add-item-button" class="add-item-button">
-            + Add another item
-          </button>
-        </fieldset>
-
-        <p id="form-status" role="status" aria-live="polite"></p>
-
-        <div class="form-actions">
-          <a class="cancel-link" href="dashboard.html">Cancel</a>
-          <button type="submit" id="submit-button">Create list</button>
         </div>
+      </section>
+
+      <p id="form-status" role="status" aria-live="polite"></p>
+
+      <div class="form-actions">
+        <a class="cancel-link" href="dashboard.html">Cancel</a>
+        <button type="submit" id="submit-button">Create list</button>
       </div>
     </form>
   </main>

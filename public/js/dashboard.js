@@ -1,7 +1,9 @@
+const LISTS_API_URL = "../../api/lists.php";
+const ITEMS_API_URL = "../../api/items.php";
+
 const avatar = document.getElementById("user-avatar");
 const listGrid = document.getElementById("list-grid");
 const logoutLink = document.getElementById("logout-link");
-const API_URL = "../../api/lists.php";
 
 const userName = sessionStorage.getItem("userName")?.trim() || "";
 
@@ -15,177 +17,348 @@ logoutLink?.addEventListener("click", () => {
 
 function getCategoryClass(list) {
   switch (Number(list.category_id)) {
-    case 1:
-      return "shopping";
-    case 2:
-      return "groceries torn";
-    case 3:
-      return "chores";
-    case 5:
-      return "study";
-    default:
-      return "";
+    case 1: return "shopping";
+    case 2: return "groceries";
+    case 3: return "chores";
+    case 5: return "study";
+    default: return "";
   }
 }
 
 function getCategoryName(list) {
   switch (Number(list.category_id)) {
-    case 1:
-      return "Shopping";
-    case 2:
-      return "Groceries";
-    case 3:
-      return "Household Chores";
-    case 5:
-      return "Study";
-    default:
-      return list.category_name || "List";
+    case 1: return "Shopping";
+    case 2: return "Groceries";
+    case 3: return "Household Chores";
+    case 5: return "Study";
+    default: return list.category_name || "List";
   }
 }
 
 function addTextElement(parent, tag, className, text) {
   const element = document.createElement(tag);
-
-  if (className) {
-    element.className = className;
-  }
-
+  if (className) element.className = className;
   element.textContent = text;
   parent.appendChild(element);
   return element;
 }
 
-function renderLists(lists) {
-  if (!listGrid) return;
+function addIconButton(parent, symbol, label, className, handler) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = className;
+  button.textContent = symbol;
+  button.setAttribute("aria-label", label);
+  button.title = label;
+  button.addEventListener("click", handler);
+  parent.appendChild(button);
+  return button;
+}
 
-  listGrid.replaceChildren();
+async function requestJson(url, options = {}) {
+  const response = await fetch(url, {
+    credentials: "same-origin",
+    headers: {
+      Accept: "application/json",
+      ...(options.body ? { "Content-Type": "application/json" } : {})
+    },
+    ...options
+  });
 
-  if (!Array.isArray(lists) || lists.length === 0) {
-    addTextElement(listGrid, "p", "", "You don't have any lists yet.");
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(data.error || `Request failed (${response.status})`);
+  }
+
+  return data;
+}
+
+function itemPayload(item, overrides = {}) {
+  return {
+    name: overrides.name ?? item.name ?? "",
+    quantity: Number(item.quantity ?? 1),
+    unit: item.unit || "pcs",
+    description: item.description ?? null,
+    priority: item.priority || "Medium",
+    status: overrides.status ?? item.status ?? "Pending"
+  };
+}
+
+async function saveItem(item, overrides) {
+  await requestJson(
+    `${ITEMS_API_URL}?id=${encodeURIComponent(item.id)}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(itemPayload(item, overrides))
+    }
+  );
+
+  Object.assign(item, overrides);
+}
+
+function updateFooter(items, footer) {
+  const completed = items.filter(
+    (item) => item.status === "Completed"
+  ).length;
+
+  footer.textContent = `${completed} of ${items.length} items completed`;
+}
+
+function makeItemRow(item, items, footer) {
+  const row = document.createElement("div");
+  row.className = item.status === "Completed" ? "item done" : "item";
+
+  const checkbox = document.createElement("input");
+  checkbox.type = "checkbox";
+  checkbox.checked = item.status === "Completed";
+  checkbox.setAttribute(
+    "aria-label",
+    `Mark ${item.name || "item"} as completed`
+  );
+
+  const name = addTextElement(row, "span", "item-name", item.name || "Unnamed item");
+  name.title = "Click to edit";
+  name.tabIndex = 0;
+
+  async function editName() {
+    if (row.querySelector(".item-edit-input")) return;
+
+    const input = document.createElement("input");
+    input.type = "text";
+    input.maxLength = 200;
+    input.className = "item-edit-input";
+    input.value = item.name || "";
+    input.setAttribute("aria-label", "Edit item name");
+
+    name.replaceWith(input);
+    input.focus();
+    input.select();
+
+    let finished = false;
+
+    async function finish(save) {
+      if (finished) return;
+      finished = true;
+
+      const newName = input.value.trim();
+
+      if (save && newName && newName !== item.name) {
+        try {
+          await saveItem(item, { name: newName });
+          name.textContent = newName;
+        } catch (error) {
+          window.alert(error.message || "Could not update the item.");
+        }
+      }
+
+      input.replaceWith(name);
+    }
+
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        finish(true);
+      } else if (event.key === "Escape") {
+        finish(false);
+      }
+    });
+
+    input.addEventListener("blur", () => finish(true));
+  }
+
+  name.addEventListener("click", editName);
+  name.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      editName();
+    }
+  });
+
+  checkbox.addEventListener("change", async () => {
+    const oldStatus = item.status || "Pending";
+    const newStatus = checkbox.checked ? "Completed" : "Pending";
+    checkbox.disabled = true;
+
+    try {
+      await saveItem(item, { status: newStatus });
+      row.classList.toggle("done", checkbox.checked);
+      updateFooter(items, footer);
+    } catch (error) {
+      checkbox.checked = oldStatus === "Completed";
+      row.classList.toggle("done", checkbox.checked);
+      window.alert(error.message || "Could not update item status.");
+    } finally {
+      checkbox.disabled = false;
+    }
+  });
+
+  addIconButton(
+    row,
+    "🗑",
+    `Delete ${item.name || "item"}`,
+    "icon-button trash-button",
+    async () => {
+      if (!window.confirm(`Delete "${item.name}"?`)) return;
+
+      try {
+        await requestJson(
+          `${ITEMS_API_URL}?id=${encodeURIComponent(item.id)}`,
+          { method: "DELETE" }
+        );
+
+        const index = items.indexOf(item);
+        if (index !== -1) items.splice(index, 1);
+
+        row.remove();
+        updateFooter(items, footer);
+      } catch (error) {
+        window.alert(error.message || "Could not delete the item.");
+      }
+    }
+  );
+
+  row.prepend(checkbox);
+  return row;
+}
+
+async function addItemToList(list, items, itemsContainer, footer) {
+  const name = window.prompt("New item name:");
+  if (name === null) return;
+
+  const trimmedName = name.trim();
+  if (!trimmedName) {
+    window.alert("Item name cannot be empty.");
     return;
   }
 
-  for (const list of lists) {
-    const card = document.createElement("article");
-    card.className = `list-card ${getCategoryClass(list)}`.trim();
+  try {
+    const data = await requestJson(ITEMS_API_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        list_id: Number(list.id),
+        name: trimmedName
+      })
+    });
 
-    const heading = document.createElement("div");
-    heading.className = "list-heading";
+    const newItem = {
+      id: data.id,
+      name: trimmedName,
+      quantity: 1,
+      unit: "pcs",
+      description: null,
+      priority: "Medium",
+      status: "Pending"
+    };
 
-    addTextElement(heading, "span", "category", getCategoryName(list));
-    addTextElement(heading, "h2", "", list.name || "Untitled list");
-
-    if (list.description) {
-      addTextElement(heading, "p", "", list.description);
-    }
-
-    card.appendChild(heading);
-
-    const itemsContainer = document.createElement("div");
-    itemsContainer.className = "items";
-
-    const items = Array.isArray(list.items) ? list.items : [];
-
-    for (const item of items) {
-      const itemElement = document.createElement("label");
-      const checkbox = document.createElement("input");
-      const itemName = document.createElement("span");
-
-      checkbox.type = "checkbox";
-      checkbox.checked = item.status === "Completed";
-      checkbox.setAttribute(
-        "aria-label",
-        `Mark ${item.name || "item"} as completed`
-      );
-
-      itemElement.className = checkbox.checked ? "item done" : "item";
-      itemName.textContent = item.name || "Unnamed item";
-
-      itemElement.append(checkbox, itemName);
-      itemsContainer.appendChild(itemElement);
-
-      checkbox.addEventListener("change", async () => {
-        const oldStatus = item.status || "Pending";
-        const newStatus = checkbox.checked ? "Completed" : "Pending";
-
-        checkbox.disabled = true;
-
-        try {
-          const response = await fetch(API_URL, {
-            method: "PATCH",
-            credentials: "same-origin",
-            headers: {
-              "Content-Type": "application/json",
-              Accept: "application/json"
-            },
-            body: JSON.stringify({
-              item_id: Number(item.id),
-              status: newStatus
-            })
-          });
-
-          const data = await response.json().catch(() => ({}));
-
-          if (!response.ok) {
-            throw new Error(data.error || "Could not update item");
-          }
-
-          item.status = newStatus;
-          itemElement.classList.toggle("done", checkbox.checked);
-
-          const completedCount = items.filter(
-            (listItem) => listItem.status === "Completed"
-          ).length;
-
-          const footer = card.querySelector(".list-footer");
-          if (footer) {
-            footer.textContent =
-              `${completedCount} of ${items.length} items completed`;
-          }
-        } catch (error) {
-          checkbox.checked = oldStatus === "Completed";
-          itemElement.classList.toggle("done", checkbox.checked);
-          console.error("Could not update item status:", error);
-        } finally {
-          checkbox.disabled = false;
-        }
-      });
-    }
-
-    card.appendChild(itemsContainer);
-
-    const completedCount = items.filter(
-      (item) => item.status === "Completed"
-    ).length;
-
-    addTextElement(
-      card,
-      "div",
-      "list-footer",
-      `${completedCount} of ${items.length} items completed`
-    );
-
-    listGrid.appendChild(card);
+    items.push(newItem);
+    itemsContainer.appendChild(makeItemRow(newItem, items, footer));
+    updateFooter(items, footer);
+  } catch (error) {
+    window.alert(error.message || "Could not add the item.");
   }
+}
+
+function renderList(list) {
+  const card = document.createElement("article");
+  card.className = `list-card ${getCategoryClass(list)}`.trim();
+
+  const heading = document.createElement("div");
+  heading.className = "list-heading";
+
+  addTextElement(heading, "span", "category", getCategoryName(list));
+
+  const titleRow = document.createElement("div");
+  titleRow.className = "list-title-row";
+  addTextElement(titleRow, "h2", "", list.name || "Untitled list");
+
+  addIconButton(
+    titleRow,
+    "🗑",
+    `Delete list ${list.name || ""}`,
+    "icon-button trash-button list-trash-button",
+    async () => {
+      if (!window.confirm(`Delete "${list.name}" and its items? This cannot be undone.`)) {
+        return;
+      }
+
+      try {
+        await requestJson(
+          `${LISTS_API_URL}?id=${encodeURIComponent(list.id)}`,
+          { method: "DELETE" }
+        );
+
+        card.remove();
+
+        if (!listGrid.querySelector(".list-card")) {
+          addTextElement(listGrid, "p", "", "You don't have any lists yet.");
+        }
+      } catch (error) {
+        window.alert(error.message || "Could not delete the list.");
+      }
+    }
+  );
+
+  heading.appendChild(titleRow);
+
+  if (list.description) {
+    addTextElement(heading, "p", "", list.description);
+  }
+
+  card.appendChild(heading);
+
+  const itemsContainer = document.createElement("div");
+  itemsContainer.className = "items";
+
+  const items = Array.isArray(list.items) ? list.items : [];
+
+  const footer = addTextElement(card, "div", "list-footer", "");
+
+  for (const item of items) {
+    itemsContainer.appendChild(makeItemRow(item, items, footer));
+  }
+
+  card.appendChild(itemsContainer);
+  updateFooter(items, footer);
+
+  addIconButton(
+    card,
+    "+",
+    `Add item to ${list.name || "list"}`,
+    "icon-button add-item-button",
+    () => addItemToList(list, items, itemsContainer, footer)
+  );
+
+  listGrid.appendChild(card);
 }
 
 async function loadLists() {
   if (!listGrid) return;
 
   try {
-    const response = await fetch(API_URL, {
-      method: "GET",
-      credentials: "same-origin",
-      headers: { Accept: "application/json" }
-    });
+    const data = await requestJson(LISTS_API_URL);
+    const lists = Array.isArray(data.lists) ? data.lists : [];
 
-    const data = await response.json();
+    listGrid.replaceChildren();
 
-    if (!response.ok) {
-      throw new Error(data.error || `Request failed (${response.status})`);
+    if (lists.length === 0) {
+      addTextElement(listGrid, "p", "", "You don't have any lists yet.");
+      return;
     }
 
-    renderLists(data.lists);
+    for (const list of lists) {
+      try {
+        const itemData = await requestJson(
+          `${ITEMS_API_URL}?list_id=${encodeURIComponent(list.id)}`
+        );
+        list.items = Array.isArray(itemData.items) ? itemData.items : [];
+      } catch (error) {
+        console.error(`Could not load items for list ${list.id}:`, error);
+        list.items = [];
+      }
+
+      renderList(list);
+    }
   } catch (error) {
     listGrid.replaceChildren();
     addTextElement(

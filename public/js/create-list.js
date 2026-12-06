@@ -1,4 +1,5 @@
 const API_URL = "../../api/lists.php";
+const ITEMS_API_URL = "../../api/items.php";
 const DASHBOARD_URL = "dashboard.html";
 
 const form = document.getElementById("create-list-form");
@@ -6,6 +7,31 @@ const itemInputs = document.getElementById("item-inputs");
 const addItemButton = document.getElementById("add-item-button");
 const statusMessage = document.getElementById("form-status");
 const submitButton = document.getElementById("submit-button");
+
+const paperPreview = document.getElementById("paper-preview");
+
+document
+  .querySelectorAll('input[name="category_id"]')
+  .forEach((radio) => {
+    radio.addEventListener("change", () => {
+      if (!paperPreview) return;
+
+      paperPreview.classList.remove(
+        "paper-groceries",
+        "paper-chores",
+        "paper-study"
+      );
+
+      const styleByCategory = {
+        2: "paper-groceries",
+        3: "paper-chores",
+        5: "paper-study"
+      };
+
+      paperPreview.classList.add(styleByCategory[radio.value] || "paper-groceries");
+    });
+  });
+
 
 function updateItemRows() {
   if (!itemInputs) return;
@@ -60,6 +86,26 @@ function addItemRow() {
   input.focus();
 }
 
+async function postJson(url, body) {
+  const response = await fetch(url, {
+    method: "POST",
+    credentials: "same-origin",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json"
+    },
+    body: JSON.stringify(body)
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(data.error || `Request failed (${response.status})`);
+  }
+
+  return data;
+}
+
 addItemButton?.addEventListener("click", addItemRow);
 
 itemInputs?.addEventListener("click", (event) => {
@@ -91,44 +137,42 @@ form?.addEventListener("submit", async (event) => {
   submitButton.disabled = true;
 
   const formData = new FormData(form);
+  const name = String(formData.get("name") || "").trim();
+  const categoryId = Number(formData.get("category_id"));
+  const description =
+    String(formData.get("description") || "").trim() || null;
 
   const items = [...form.querySelectorAll('input[name="items[]"]')]
     .map((input) => input.value.trim())
     .filter(Boolean);
 
-  const htmlCategoryId = Number(formData.get("category_id"));
-
-  // Maps the category values currently in your HTML to the database IDs.
-  const categoryIdMap = {
-    1: 2, // Groceries
-    2: 3, // Household Chores
-    3: 5  // Study
-  };
-
-  const payload = {
-    name: String(formData.get("name") || "").trim(),
-    category_id: categoryIdMap[htmlCategoryId],
-    description: String(formData.get("description") || "").trim() || null,
-    items
-  };
-
   try {
-    const response = await fetch(API_URL, {
-      method: "POST",
-      credentials: "same-origin",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json"
-      },
-      body: JSON.stringify(payload)
+    if (!name) {
+      throw new Error("Enter a list name.");
+    }
+
+    if (!Number.isInteger(categoryId) || categoryId <= 0) {
+      throw new Error("Choose a category.");
+    }
+
+    // Your HTML already contains the database category IDs: 2, 3, and 5.
+    const listData = await postJson(API_URL, {
+      name,
+      category_id: categoryId,
+      description
     });
 
-    const data = await response.json().catch(() => ({}));
+    const listId = Number(listData.id);
 
-    if (!response.ok) {
-      throw new Error(
-        data.error || `Could not create list (${response.status})`
-      );
+    if (!Number.isInteger(listId) || listId <= 0) {
+      throw new Error("The list was created, but the server did not return its ID.");
+    }
+
+    for (const itemName of items) {
+      await postJson(ITEMS_API_URL, {
+        list_id: listId,
+        name: itemName
+      });
     }
 
     window.location.href = DASHBOARD_URL;
