@@ -28,7 +28,7 @@
             // Check if a user with this email already exists
             $stmt = $this->db->prepare("SELECT id FROM users WHERE email = :email");
             $stmt->execute(['email' => $data['email']]);
-            if ($stmt->fetch()) {
+            if($stmt->fetch()) {
                 http_response_code(409);
                 echo json_encode(['error' => 'A user with this email already exists']);
                 return;
@@ -55,7 +55,7 @@
             
             // Handle existing user authentication
         public function login(array $data): void{
-            if (empty($data['email']) || empty($data['password'])){
+            if(empty($data['email']) || empty($data['password'])){
                 http_response_code(400);
                 echo json_encode(['error' => 'Required fields: email, password']);
                 return;
@@ -94,5 +94,46 @@
             ]);
         }
 
+        // Destroy active PHP session and log the user out
+        public function logout(): void{
+            if(session_status() === PHP_SESSION_NONE){
+                session_start();
+            }
+
+            // Clear session variables and destroy session data
+            $_SESSION = [];
+            session_destroy();
+
+            http_response_code(200);
+            echo json_encode(['message' => 'Logged out']);
+        }
+
+        // Return profile of the currently logged-in user
+        public function me(): void{
+            if(session_status() === PHP_SESSION_NONE){
+            session_start();
+        }
+
+            // Reject request if no user is stored in the session
+            if(empty($_SESSION['user_id'])){
+                http_response_code(401);
+                echo json_encode(['error' => 'Not authenticated']);
+                return;
+            }
+
+            // Fetch fresh user details from the database
+            $stmt = $this->db->prepare("SELECT id, email, name FROM users WHERE id = :id");
+            $stmt->execute(['id' => $_SESSION['user_id']]);
+            $user = $stmt->fetch();
+
+            if (!$user) {
+                http_response_code(401);
+                echo json_encode(['error' => 'User not found']);
+                return;
+            }
+
+            http_response_code(200);
+            echo json_encode(['user' => $user]);
+        }
     }
 ?>  
