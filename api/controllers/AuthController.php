@@ -4,12 +4,12 @@
     class AuthController{
         private PDO $db;
         
-        //Database connection
+        // Database connection
         public function __construct() {
             $this->db = Database::getInstance()->getConnection();
         }
 
-        //New user registration
+        // New user registration
         public function register(array $data): void {
             //Validate required input fields
             if(empty($data['email']) || empty($data['password']) || empty($data['name'])) {
@@ -18,7 +18,7 @@
                 return;
             }
 
-            //Validate email address
+            // Validate email address
             if(!filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
                 http_response_code(400);
                 echo json_encode(['error' => 'Invalid email address format']);
