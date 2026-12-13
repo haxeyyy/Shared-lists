@@ -2,39 +2,168 @@ const BASE_PATH = window.location.pathname.includes("/shared-lists/")
   ? "/shared-lists"
   : "";
 
-const API_URL = `${BASE_PATH}/api/lists.php`;
+const CATEGORIES_API_URL = `${BASE_PATH}/api/categories.php`;
+const LISTS_API_URL = `${BASE_PATH}/api/lists.php`;
 const ITEMS_API_URL = `${BASE_PATH}/api/items.php`;
-const DASHBOARD_URL = "dashboard.html";
+const DASHBOARD_URL = `${BASE_PATH}/public/dashboard.html`;
 
 const form = document.getElementById("create-list-form");
+const categoryGrid = document.getElementById("category-grid");
 const itemInputs = document.getElementById("item-inputs");
 const addItemButton = document.getElementById("add-item-button");
 const statusMessage = document.getElementById("form-status");
 const submitButton = document.getElementById("submit-button");
-
 const paperPreview = document.getElementById("paper-preview");
 
-document.querySelectorAll('input[name="category_id"]').forEach((radio) => {
-  radio.addEventListener("change", () => {
-    if (!paperPreview) return;
+const paperClassByCategory = {
+  2: "paper-groceries",
+  3: "paper-chores",
+  5: "paper-study",
+};
 
+const optionClassByCategory = {
+  2: "groceries-option",
+  3: "chores-option",
+  5: "study-option",
+};
+
+const themeByCategoryName = {
+  events: "events",
+  "gift ideas": "gift-ideas",
+  personal: "personal",
+  shopping: "shopping",
+  travel: "travel",
+  work: "work",
+};
+
+const customPaperClasses = [
+  "paper-events",
+  "paper-gift-ideas",
+  "paper-personal",
+  "paper-shopping",
+  "paper-travel",
+  "paper-work",
+];
+
+function getCategoryTheme(name) {
+  return themeByCategoryName[String(name || "").trim().toLowerCase()] || null;
+}
+
+function updatePaperPreview(categoryId, categoryName) {
+  if (!paperPreview) return;
+
+  const builtInPaperClass = paperClassByCategory[categoryId];
+
+  // Keep the original paper styles for the built-in categories.
+  if (builtInPaperClass) {
+    paperPreview.classList.remove("paper-custom", ...customPaperClasses);
     paperPreview.classList.remove(
       "paper-groceries",
       "paper-chores",
       "paper-study",
     );
+    paperPreview.classList.add(builtInPaperClass);
+    return;
+  }
 
-    const styleByCategory = {
-      2: "paper-groceries",
-      3: "paper-chores",
-      5: "paper-study",
-    };
+  paperPreview.classList.remove(
+    "paper-groceries",
+    "paper-chores",
+    "paper-study",
+    ...customPaperClasses,
+  );
+  paperPreview.classList.add("paper-custom");
 
-    paperPreview.classList.add(
-      styleByCategory[radio.value] || "paper-groceries",
-    );
+  const theme = getCategoryTheme(categoryName);
+  if (theme) {
+    paperPreview.classList.add(`paper-${theme}`);
+  }
+}
+
+async function loadCategories() {
+  if (!categoryGrid) return;
+
+  const response = await fetch(CATEGORIES_API_URL, {
+    credentials: "same-origin",
+    headers: { Accept: "application/json" },
   });
-});
+
+  if (!response.ok) {
+    throw new Error(`Could not load categories (${response.status}).`);
+  }
+
+  const data = await response.json();
+  const categories = Array.isArray(data) ? data : data.categories;
+
+  if (!Array.isArray(categories)) {
+    throw new Error("The categories API returned an unexpected response.");
+  }
+
+  categoryGrid.replaceChildren();
+
+  let firstCategory = null;
+
+  categories.forEach((category) => {
+    const id = Number(category.id);
+    const name = String(category.name || "").trim();
+
+    if (!Number.isInteger(id) || id <= 0 || !name) return;
+
+    if (firstCategory === null) {
+      firstCategory = { id, name };
+    }
+
+    const label = document.createElement("label");
+    label.className = "category-option";
+
+    // Preserve existing category-option styling for built-in categories.
+    const builtInOptionClass = optionClassByCategory[id];
+    if (builtInOptionClass) {
+      label.classList.add(builtInOptionClass);
+    }
+
+    // Add a theme class to each of the six named custom categories.
+    const theme = getCategoryTheme(name);
+    if (theme) {
+      label.classList.add(`category-${theme}`);
+    }
+
+    const radio = document.createElement("input");
+    radio.type = "radio";
+    radio.name = "category_id";
+    radio.value = String(id);
+    radio.required = true;
+    radio.checked = firstCategory.id === id;
+
+    const card = document.createElement("span");
+    card.className = "category-card";
+
+    const categoryLabel = document.createElement("span");
+    categoryLabel.className = "category-label";
+    categoryLabel.textContent = name;
+
+    const title = document.createElement("strong");
+    title.textContent = name;
+
+    const description = document.createElement("span");
+    description.className = "category-description";
+    description.textContent = "A page for your list.";
+
+    card.append(categoryLabel, title, description);
+    label.append(radio, card);
+    categoryGrid.appendChild(label);
+
+    radio.addEventListener("change", () => {
+      updatePaperPreview(id, name);
+    });
+  });
+
+  if (!firstCategory) {
+    throw new Error("No categories are available.");
+  }
+
+  updatePaperPreview(firstCategory.id, firstCategory.name);
+}
 
 function updateItemRows() {
   if (!itemInputs) return;
@@ -68,6 +197,10 @@ function addItemRow() {
   const row = document.createElement("div");
   row.className = "item-input-row";
 
+  const checkbox = document.createElement("span");
+  checkbox.className = "paper-checkbox";
+  checkbox.setAttribute("aria-hidden", "true");
+
   const label = document.createElement("label");
   label.className = "visually-hidden";
 
@@ -75,14 +208,15 @@ function addItemRow() {
   input.type = "text";
   input.name = "items[]";
   input.maxLength = 200;
-  input.placeholder = "Enter a list item";
+  input.placeholder = "Write an item";
 
   const removeButton = document.createElement("button");
   removeButton.type = "button";
   removeButton.className = "remove-item-button";
-  removeButton.textContent = "Remove";
+  removeButton.setAttribute("aria-label", "Remove item");
+  removeButton.textContent = "×";
 
-  row.append(label, input, removeButton);
+  row.append(checkbox, label, input, removeButton);
   itemInputs.appendChild(row);
 
   updateItemRows();
@@ -103,7 +237,7 @@ async function postJson(url, body) {
   const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    throw new Error(data.error || `Request failed (${response.status})`);
+    throw new Error(data.error || `Request failed (${response.status}).`);
   }
 
   return data;
@@ -120,10 +254,12 @@ itemInputs?.addEventListener("click", (event) => {
 
   if (rows.length === 1) {
     const input = rows[0].querySelector('input[name="items[]"]');
+
     if (input) {
       input.value = "";
       input.focus();
     }
+
     return;
   }
 
@@ -142,7 +278,8 @@ form?.addEventListener("submit", async (event) => {
   const formData = new FormData(form);
   const name = String(formData.get("name") || "").trim();
   const categoryId = Number(formData.get("category_id"));
-  const description = String(formData.get("description") || "").trim() || null;
+  const description =
+    String(formData.get("description") || "").trim() || null;
 
   const items = [...form.querySelectorAll('input[name="items[]"]')]
     .map((input) => input.value.trim())
@@ -154,11 +291,10 @@ form?.addEventListener("submit", async (event) => {
     }
 
     if (!Number.isInteger(categoryId) || categoryId <= 0) {
-      throw new Error("Choose a category.");
+      throw new Error("Choose a list style.");
     }
 
-    // Your HTML already contains the database category IDs: 2, 3, and 5.
-    const listData = await postJson(API_URL, {
+    const listData = await postJson(LISTS_API_URL, {
       name,
       category_id: categoryId,
       description,
@@ -167,9 +303,7 @@ form?.addEventListener("submit", async (event) => {
     const listId = Number(listData.id);
 
     if (!Number.isInteger(listId) || listId <= 0) {
-      throw new Error(
-        "The list was created, but the server did not return its ID.",
-      );
+      throw new Error("The server did not return the new list ID.");
     }
 
     for (const itemName of items) {
@@ -179,11 +313,18 @@ form?.addEventListener("submit", async (event) => {
       });
     }
 
-    window.location.href = DASHBOARD_URL;
+    window.location.assign(DASHBOARD_URL);
   } catch (error) {
     statusMessage.textContent =
       error.message || "Could not create the list. Please try again.";
     submitButton.disabled = false;
+  }
+});
+
+loadCategories().catch((error) => {
+  if (statusMessage) {
+    statusMessage.textContent =
+      error.message || "Could not load categories.";
   }
 });
 

@@ -4,6 +4,7 @@ const BASE_PATH = window.location.pathname.includes("/shared-lists/")
 
 const LISTS_API_URL = `${BASE_PATH}/api/lists.php`;
 const ITEMS_API_URL = `${BASE_PATH}/api/items.php`;
+const AUTH_API_URL = `${BASE_PATH}/api/auth.php`;
 
 const avatar = document.getElementById("user-avatar");
 const listGrid = document.getElementById("list-grid");
@@ -15,8 +16,38 @@ if (avatar) {
   avatar.textContent = userName ? [...userName][0].toLocaleUpperCase() : "?";
 }
 
-logoutLink?.addEventListener("click", () => {
-  sessionStorage.removeItem("userName");
+async function requestJson(url, options = {}) {
+  const response = await fetch(url, {
+    credentials: "same-origin",
+    headers: {
+      Accept: "application/json",
+      ...(options.body ? { "Content-Type": "application/json" } : {}),
+    },
+    ...options,
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(data.error || `Request failed (${response.status})`);
+  }
+
+  return data;
+}
+
+logoutLink?.addEventListener("click", async (event) => {
+  event.preventDefault();
+
+  try {
+    await requestJson(`${AUTH_API_URL}?action=logout`, {
+      method: "POST",
+    });
+
+    sessionStorage.removeItem("userName");
+    window.location.assign(`${BASE_PATH}/public/index.html`);
+  } catch (error) {
+    window.alert(error.message || "Could not log out. Please try again.");
+  }
 });
 
 function getCategoryClass(list) {
@@ -27,12 +58,23 @@ function getCategoryClass(list) {
       return "groceries";
     case 3:
       return "chores";
+    case 4:
+      return "travel";
     case 5:
       return "study";
+    case 6:
+      return "work";
+    case 7:
+      return "events";
+    case 8:
+      return "gift-ideas";
+    case 9:
+      return "personal";
     default:
       return "";
   }
 }
+
 
 function getCategoryName(list) {
   switch (Number(list.category_id)) {
@@ -41,9 +83,19 @@ function getCategoryName(list) {
     case 2:
       return "Groceries";
     case 3:
-      return "Household Chores";
+      return "Chores";
+    case 4:
+      return "Travel";
     case 5:
       return "Study";
+    case 6:
+      return "Work";
+    case 7:
+      return "Events";
+    case 8:
+      return "Gift ideas";
+    case 9:
+      return "Personal";
     default:
       return list.category_name || "List";
   }
@@ -69,25 +121,6 @@ function addIconButton(parent, symbol, label, className, handler) {
   return button;
 }
 
-async function requestJson(url, options = {}) {
-  const response = await fetch(url, {
-    credentials: "same-origin",
-    headers: {
-      Accept: "application/json",
-      ...(options.body ? { "Content-Type": "application/json" } : {}),
-    },
-    ...options,
-  });
-
-  const data = await response.json().catch(() => ({}));
-
-  if (!response.ok) {
-    throw new Error(data.error || `Request failed (${response.status})`);
-  }
-
-  return data;
-}
-
 function itemPayload(item, overrides = {}) {
   return {
     name: overrides.name ?? item.name ?? "",
@@ -110,7 +143,6 @@ async function saveItem(item, overrides) {
 
 function updateFooter(items, footer) {
   const completed = items.filter((item) => item.status === "Completed").length;
-
   footer.textContent = `${completed} of ${items.length} items completed`;
 }
 
@@ -329,7 +361,6 @@ function renderList(list) {
   itemsContainer.className = "items";
 
   const items = Array.isArray(list.items) ? list.items : [];
-
   const footer = addTextElement(card, "div", "list-footer", "");
 
   for (const item of items) {

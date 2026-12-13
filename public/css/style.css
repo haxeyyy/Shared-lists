@@ -619,6 +619,289 @@
   margin-left: auto;
 }
 
+/* Events: invitation card */
+.dashboard-page .events {
+  overflow: hidden;
+  border: 1px solid #e2a29a;
+  border-radius: 12px;
+  background: #fff8f2;
+  box-shadow: 0 5px 12px rgb(103 60 56 / 10%);
+}
+
+.dashboard-page .events .list-heading {
+  border-bottom: 2px solid #e2a29a;
+  background:
+    radial-gradient(circle at 0 50%, #fff8f2 0 9px, transparent 10px),
+    radial-gradient(circle at 100% 50%, #fff8f2 0 9px, transparent 10px),
+    #ffe7df;
+  color: #673c38;
+}
+
+.dashboard-page .events .category {
+  color: #b8564d;
+}
+
+.dashboard-page .events .items {
+  background: #fff8f2;
+}
+
+.dashboard-page .events .list-footer {
+  border-top: 1px dashed #dfa69b;
+  background: #fff8f2;
+}
+
+/* Gift Ideas: wrapped present */
+.dashboard-page .gift-ideas {
+  overflow: hidden;
+  border: 1px solid #d8a8b5;
+  border-radius: 10px;
+  background:
+    linear-gradient(
+      90deg,
+      transparent 46%,
+      rgb(217 130 154 / 24%) 46% 54%,
+      transparent 54%
+    ),
+    #fff9fc;
+  color: #54364f;
+  box-shadow: 0 5px 12px rgb(92 49 82 / 10%);
+}
+
+.dashboard-page .gift-ideas .list-heading {
+  border-bottom: 2px solid #d8a8b5;
+  background:
+    linear-gradient(
+      90deg,
+      transparent 47%,
+      #e8a2b4 47% 53%,
+      transparent 53%
+    ),
+    linear-gradient(145deg, #fff9fc, #f5e7f4);
+}
+
+.dashboard-page .gift-ideas .category {
+  color: #9f4d6c;
+}
+
+.dashboard-page .gift-ideas .items {
+  background:
+    linear-gradient(
+      90deg,
+      transparent 47%,
+      rgb(217 130 154 / 15%) 47% 53%,
+      transparent 53%
+    ),
+    #fffafd;
+}
+
+.dashboard-page .gift-ideas .list-footer {
+  border-top: 1px dashed #d8a8b5;
+  background: #fff9fc;
+}
+
+/* Personal: keepsake journal */
+.dashboard-page .personal {
+  overflow: hidden;
+  border: 1px solid #c89ba5;
+  border-radius: 8px 14px 14px 8px;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 35px,
+      rgb(169 117 134 / 15%) 36px 37px
+    ),
+    linear-gradient(90deg, #f3dfe4 0 12px, #fff8f7 12px);
+  color: #5b3944;
+  box-shadow: 3px 5px 10px rgb(91 57 68 / 10%);
+}
+
+.dashboard-page .personal .list-heading {
+  padding-left: 24px;
+  border-bottom: 1px solid #d5aeb7;
+  background: rgb(255 248 247 / 88%);
+}
+
+.dashboard-page .personal .items {
+  margin-left: 12px;
+  border-left: 1px solid #d5aeb7;
+  background: rgb(255 248 247 / 72%);
+}
+
+.dashboard-page .personal .list-footer {
+  margin-left: 12px;
+  border-top: 1px solid #d5aeb7;
+  border-left: 1px solid #d5aeb7;
+  background: rgb(255 248 247 / 88%);
+}
+
+/* Shopping: paper shopping bag */
+.dashboard-page .shopping {
+  overflow: visible;
+  position: relative;
+  margin-top: 14px;
+  border: 2px solid #789267;
+  border-top: 0;
+  border-radius: 5px 5px 16px 16px;
+  background:
+    linear-gradient(
+      90deg,
+      transparent 48%,
+      rgb(255 255 255 / 22%) 48% 52%,
+      transparent 52%
+    ),
+    linear-gradient(145deg, #e5efd9, #c8ddb7);
+  color: #385333;
+  box-shadow:
+    inset 0 -8px 0 rgb(92 125 76 / 10%),
+    0 7px 14px rgb(56 83 51 / 14%);
+}
+
+.dashboard-page .shopping::before {
+  position: absolute;
+  top: -15px;
+  left: 50%;
+  width: 42px;
+  height: 19px;
+  border: 5px solid #789267;
+  border-bottom: 0;
+  border-radius: 24px 24px 0 0;
+  content: "";
+  transform: translateX(-50%);
+}
+
+.dashboard-page .shopping .list-heading {
+  border-bottom: 2px solid #9fba8a;
+  border-radius: 4px 4px 0 0;
+  background:
+    linear-gradient(
+      90deg,
+      transparent 48%,
+      rgb(255 255 255 / 24%) 48% 52%,
+      transparent 52%
+    ),
+    linear-gradient(#d2e3c3, #c5dcb4);
+}
+
+.dashboard-page .shopping .category {
+  color: #557348;
+}
+
+.dashboard-page .shopping .items {
+  background: rgb(248 252 244 / 86%);
+}
+
+.dashboard-page .shopping .list-footer {
+  border-top: 1px solid #a8c294;
+  background: rgb(238 247 231 / 92%);
+}
+
+/* Travel: boarding pass */
+.dashboard-page .travel {
+  overflow: hidden;
+  border: 1px solid #9fc6d8;
+  border-radius: 10px;
+  background: #f2fbfe;
+  color: #183f52;
+  box-shadow: 0 5px 12px rgb(25 73 94 / 10%);
+}
+
+.dashboard-page .travel .list-heading {
+  position: relative;
+  padding-right: 25%;
+  border-bottom: 2px dashed #83b6c9;
+  background:
+    linear-gradient(90deg, #d9eef5 0 12%, #edf7fa 12%);
+}
+
+.dashboard-page .travel .list-heading::before {
+  display: block;
+  margin: -18px -18px 12px;
+  padding: 7px 18px;
+  background: #176b86;
+  color: #fff;
+  content: "BOARDING PASS  •  TRAVEL";
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+}
+
+.dashboard-page .travel .category {
+  color: #39758d;
+}
+
+.dashboard-page .travel .items {
+  background:
+    linear-gradient(90deg, #d9eef5 0 12%, transparent 12%),
+    #f2fbfe;
+}
+
+.dashboard-page .travel .list-footer {
+  border-top: 1px dashed #83b6c9;
+  background: #edf7fa;
+}
+
+/* Work: suitcase */
+.dashboard-page .work {
+  overflow: visible;
+  position: relative;
+  margin-top: 14px;
+  border: 2px solid #76583d;
+  border-radius: 10px;
+  background:
+    linear-gradient(
+      90deg,
+      transparent 48%,
+      rgb(234 211 158 / 45%) 48% 52%,
+      transparent 52%
+    ),
+    linear-gradient(145deg, #b98755, #91663e);
+  color: #fffaf0;
+  box-shadow:
+    inset 0 0 0 6px rgb(82 53 32 / 14%),
+    0 7px 14px rgb(53 41 29 / 16%);
+}
+
+.dashboard-page .work::before {
+  position: absolute;
+  top: -17px;
+  left: 50%;
+  width: 44px;
+  height: 20px;
+  border: 5px solid #76583d;
+  border-bottom: 0;
+  border-radius: 12px 12px 0 0;
+  content: "";
+  transform: translateX(-50%);
+}
+
+.dashboard-page .work .list-heading {
+  border-bottom: 1px solid rgb(82 53 32 / 35%);
+  background: rgb(82 53 32 / 18%);
+}
+
+.dashboard-page .work .category {
+  color: #fff0cb;
+}
+
+.dashboard-page .work .items {
+  background: rgb(255 250 240 / 93%);
+  color: #3d3024;
+}
+
+.dashboard-page .work .list-footer {
+  border-top: 1px solid rgb(82 53 32 / 30%);
+  background: rgb(255 250 240 / 88%);
+  color: #5b4936;
+}
+
+/* Keep text readable on the themed card headers */
+.dashboard-page .events .list-heading,
+.dashboard-page .gift-ideas .list-heading,
+.dashboard-page .personal .list-heading,
+.dashboard-page .shopping .list-heading,
+.dashboard-page .travel .list-heading {
+  color: #263d2d;
+}
 
 /* Create-list page */
 .create-list-page {
@@ -1068,3 +1351,629 @@
   }
 }
 
+/* Events: calendar invitation */
+.category-events .category-card {
+  position: relative;
+  overflow: hidden;
+  padding-top: 2.5rem;
+  border: 1px solid #e2a29a;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #fff8f2, #ffe7df);
+  color: #673c38;
+  box-shadow: 0 5px 12px rgb(103 60 56 / 10%);
+}
+
+.category-events .category-card::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1.8rem;
+  background: #dc806f;
+  content: "✦  SAVE THE DATE  ✦";
+  color: white;
+  text-align: center;
+  line-height: 1.8rem;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.category-events .category-card::after {
+  position: absolute;
+  top: 2.3rem;
+  right: 0.8rem;
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 1px solid #e5aaa0;
+  border-radius: 50%;
+  background: #fff8f2;
+  content: "✦";
+  color: #c76d5e;
+  text-align: center;
+  line-height: 2.2rem;
+}
+
+.category-events .category-label,
+.category-events .category-card strong,
+.category-events .category-description {
+  position: relative;
+  z-index: 1;
+  width: fit-content;
+  max-width: 75%;
+  padding: 0.1rem 0.3rem;
+  border-radius: 3px;
+  background: rgb(255 248 242 / 88%);
+}
+
+.category-events input:checked + .category-card {
+  border-color: #b8564d;
+  box-shadow: 0 0 0 3px rgb(184 86 77 / 18%);
+}
+
+.paper-events {
+  border: 1px solid #e2a29a;
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 0 50%, transparent 10px, #fff8f2 11px),
+    radial-gradient(circle at 100% 50%, transparent 10px, #fff8f2 11px),
+    linear-gradient(145deg, #fff8f2, #ffe7df);
+  color: #673c38;
+}
+
+.paper-events .paper-content {
+  padding: 1.2rem;
+  border: 1px dashed #dfa69b;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 78%);
+}
+
+/* Gift Ideas: a wrapped present */
+.category-gift-ideas .category-card {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-color: #d8a8b5;
+  border-radius: 12px;
+  background:
+    linear-gradient(
+      90deg,
+      transparent calc(50% - 7px),
+      #d9829a calc(50% - 7px),
+      #d9829a calc(50% + 7px),
+      transparent calc(50% + 7px)
+    ),
+    linear-gradient(
+      0deg,
+      transparent calc(52% - 6px),
+      #d9829a calc(52% - 6px),
+      #d9829a calc(52% + 6px),
+      transparent calc(52% + 6px)
+    ),
+    linear-gradient(145deg, #fff9fc, #f5e7f4);
+  color: #54364f;
+  box-shadow: 0 5px 12px rgb(92 49 82 / 10%);
+}
+
+/* Bow loops */
+.category-gift-ideas .category-card::before {
+  position: absolute;
+  z-index: -1;
+  top: -15px;
+  left: calc(50% - 17px);
+  width: 34px;
+  height: 24px;
+  border: 6px solid #bd6482;
+  border-radius: 50% 50% 45% 45%;
+  content: "";
+  transform: rotate(-12deg);
+}
+
+/* Gift-box lid */
+.category-gift-ideas .category-card::after {
+  position: absolute;
+  z-index: -1;
+  top: 43%;
+  right: 0;
+  left: 0;
+  height: 12px;
+  background: #e8a2b4;
+  box-shadow: 0 2px 4px rgb(92 49 82 / 12%);
+  content: "";
+}
+
+.category-gift-ideas .category-card > * {
+  position: relative;
+  z-index: 1;
+  width: fit-content;
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+  background: rgb(255 249 252 / 88%);
+}
+
+.category-gift-ideas .category-card strong {
+  font-size: 1.15rem;
+}
+
+.category-gift-ideas input:checked + .category-card {
+  border-color: #9f4d6c;
+  box-shadow:
+    0 0 0 3px rgb(159 77 108 / 18%),
+    0 7px 15px rgb(92 49 82 / 13%);
+}
+
+.paper-gift-ideas {
+  position: relative;
+  overflow: hidden;
+  border-color: #e5bfd0;
+  background-color: #fff8fb;
+  background-image:
+    linear-gradient(
+      90deg,
+      transparent calc(50% - 9px),
+      rgb(205 112 143 / 18%) calc(50% - 9px),
+      rgb(205 112 143 / 18%) calc(50% + 9px),
+      transparent calc(50% + 9px)
+    ),
+    linear-gradient(
+      0deg,
+      transparent calc(53% - 8px),
+      rgb(205 112 143 / 18%) calc(53% - 8px),
+      rgb(205 112 143 / 18%) calc(53% + 8px),
+      transparent calc(53% + 8px)
+    ),
+    linear-gradient(145deg, #fffafd, #f8edf6);
+  color: #54364f;
+}
+
+.paper-gift-ideas .paper-content {
+  position: relative;
+  z-index: 1;
+  padding: 1rem;
+  border: 1px solid rgb(229 191 208 / 65%);
+  border-radius: 8px;
+  background: rgb(255 251 253 / 94%);
+  box-shadow: 0 3px 10px rgb(92 49 82 / 8%);
+}
+
+
+/* Personal: keepsake journal */
+.category-personal .category-card {
+  position: relative;
+  overflow: hidden;
+  padding-left: 2rem;
+  border: 1px solid #c89ba5;
+  border-radius: 8px 14px 14px 8px;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 23px,
+      rgb(169 117 134 / 13%) 24px
+    ),
+    linear-gradient(110deg, #f3dfe4 0 13px, #fff8f7 13px);
+  color: #5b3944;
+  box-shadow: 3px 5px 10px rgb(91 57 68 / 10%);
+}
+
+.category-personal .category-card::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0.75rem;
+  border-left: 1px solid #d5aeb7;
+  content: "";
+}
+
+.category-personal .category-card::after {
+  position: absolute;
+  top: 50%;
+  left: 0.75rem;
+  width: 0.45rem;
+  height: 0.45rem;
+  border: 1px solid #c58f9d;
+  border-radius: 50%;
+  background: #fff8f7;
+  box-shadow: 0 -2.2rem 0 -1px #fff8f7, 0 2.2rem 0 -1px #fff8f7;
+  content: "";
+  transform: translate(-50%, -50%);
+}
+
+.category-personal .category-label,
+.category-personal .category-card strong,
+.category-personal .category-description {
+  position: relative;
+  z-index: 1;
+  width: fit-content;
+  padding: 0.1rem 0.3rem;
+  border-radius: 3px;
+  background: rgb(255 248 247 / 88%);
+}
+
+.category-personal input:checked + .category-card {
+  border-color: #955e6d;
+  box-shadow: 0 0 0 3px rgb(149 94 109 / 18%);
+}
+
+.paper-personal {
+  border: 1px solid #c89ba5;
+  border-radius: 8px 16px 16px 8px;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 31px,
+      rgb(169 117 134 / 15%) 32px
+    ),
+    linear-gradient(90deg, #f3dfe4 0 22px, #fff8f7 22px);
+  color: #5b3944;
+}
+
+.paper-personal .paper-content {
+  padding: 1.2rem 1.3rem 1.2rem 2rem;
+  border-left: 1px solid #d5aeb7;
+  background: rgb(255 248 247 / 75%);
+}
+
+/* Shopping: cheerful paper bag */
+.category-shopping .category-card {
+  position: relative;
+  overflow: hidden;
+  margin-top: 0.45rem;
+  padding-top: 1.6rem;
+  border: 1px solid #9fba8a;
+  border-radius: 5px 5px 14px 14px;
+  background:
+    linear-gradient(90deg, transparent 48%, rgb(255 255 255 / 32%) 48% 52%, transparent 52%),
+    linear-gradient(145deg, #e6f1dc, #c9dfb7);
+  color: #385333;
+  box-shadow: 0 5px 10px rgb(56 83 51 / 12%);
+}
+
+.category-shopping .category-card::before {
+  position: absolute;
+  top: -0.65rem;
+  left: 50%;
+  width: 2.4rem;
+  height: 1.15rem;
+  border: 3px solid #769765;
+  border-bottom: 0;
+  border-radius: 12px 12px 0 0;
+  content: "";
+  transform: translateX(-50%);
+}
+
+.category-shopping .category-card::after {
+  position: absolute;
+  top: 47%;
+  left: 50%;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid rgb(91 125 76 / 38%);
+  border-radius: 50%;
+  content: "✿";
+  color: #688d56;
+  text-align: center;
+  line-height: 1.5rem;
+  transform: translate(-50%, -50%);
+}
+
+.category-shopping .category-label,
+.category-shopping .category-card strong,
+.category-shopping .category-description {
+  position: relative;
+  z-index: 1;
+  width: fit-content;
+  padding: 0.1rem 0.3rem;
+  border-radius: 3px;
+  background: rgb(244 250 238 / 88%);
+}
+
+.category-shopping input:checked + .category-card {
+  border-color: #64804f;
+  box-shadow: 0 0 0 3px rgb(100 128 79 / 18%);
+}
+
+/* Shopping preview: paper shopping bag with handles and folded rim */
+.paper-shopping {
+  position: relative;
+  overflow: visible;
+  margin-top: 1.8rem;
+  padding-top: 2.4rem;
+  border: 2px solid #789267;
+  border-top: 0;
+  border-radius: 5px 5px 18px 18px;
+  background:
+    linear-gradient(90deg, transparent 48%, rgb(255 255 255 / 24%) 48% 52%, transparent 52%),
+    linear-gradient(145deg, #e5efd9, #c8ddb7);
+  color: #385333;
+  box-shadow:
+    inset 0 -10px 0 rgb(92 125 76 / 10%),
+    0 8px 16px rgb(56 83 51 / 14%);
+}
+
+/* Bag handles */
+.paper-shopping::before {
+  position: absolute;
+  top: -1.8rem;
+  left: 50%;
+  width: 5rem;
+  height: 2.5rem;
+  border: 7px solid #789267;
+  border-bottom: 0;
+  border-radius: 2.5rem 2.5rem 0 0;
+  content: "";
+  transform: translateX(-50%);
+}
+
+/* Folded top edge of the bag */
+.paper-shopping::after {
+  position: absolute;
+  top: 0;
+  right: -2px;
+  left: -2px;
+  height: 1.1rem;
+  border: 2px solid #789267;
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
+  background: linear-gradient(#d2e3c3, #b9d2a5);
+  content: "";
+}
+
+.paper-shopping .paper-content {
+  position: relative;
+  z-index: 1;
+  padding: 1.2rem;
+  border: 1px solid rgb(92 125 76 / 34%);
+  border-radius: 8px 8px 12px 12px;
+  background: rgb(248 252 244 / 88%);
+}
+
+
+/* Travel category card: boarding-pass layout */
+.category-travel .category-card {
+  position: relative;
+  overflow: hidden;
+  min-height: 145px;
+  padding: 2.8rem 1rem 1rem;
+  border: 1px solid #9fc6d8;
+  border-radius: 10px;
+  background: #f2fbfe;
+  color: #183f52;
+  box-shadow: 0 4px 10px rgb(25 73 94 / 10%);
+}
+
+.category-travel .category-card::before {
+  position: absolute;
+  inset: 0 0 auto;
+  padding: 0.45rem 0.8rem;
+  background: #176b86;
+  color: #fff;
+  content: "BOARDING PASS  •  TRAVEL";
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.category-travel .category-card::after {
+  position: absolute;
+  top: 2.55rem;
+  right: 22%;
+  bottom: 0.7rem;
+  border-left: 2px dashed #83b6c9;
+  content: "";
+}
+
+.category-travel .category-label {
+  color: #39758d;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+}
+
+.category-travel .category-card strong {
+  font-size: 1.15rem;
+}
+
+.category-travel input:checked + .category-card {
+  border-color: #176b86;
+  box-shadow: 0 0 0 3px rgb(23 107 134 / 18%);
+}
+
+/* Travel preview: larger boarding pass */
+.paper-travel {
+  position: relative;
+  overflow: hidden;
+  padding-top: 4rem;
+  border: 1px solid #9fc6d8;
+  border-radius: 12px;
+  background-color: #f2fbfe;
+  color: #183f52;
+  box-shadow: 0 7px 20px rgb(25 73 94 / 12%);
+}
+
+.paper-travel::before {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  padding: 0.8rem 1.25rem;
+  background: #176b86;
+  color: #fff;
+  content: "BOARDING PASS  •  TRAVEL";
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.paper-travel::after {
+  position: absolute;
+  top: 3.25rem;
+  right: 12%;
+  bottom: 1rem;
+  z-index: 2;
+  border-left: 2px dashed #83b6c9;
+  content: "";
+  pointer-events: none;
+}
+
+.paper-travel .paper-content {
+  position: relative;
+  z-index: 1;
+  padding: 1.25rem;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 82%);
+}
+
+.paper-travel .paper-items-heading h2 {
+  color: #24566c;
+}
+
+/* Work category card: small suitcase */
+.category-work .category-card {
+  position: relative;
+  overflow: visible;
+  margin-top: 0.75rem;
+  padding-top: 1.5rem;
+  border: 2px solid #76583d;
+  border-radius: 10px;
+  background:
+    linear-gradient(90deg, transparent 47%, #c7a16a 47% 53%, transparent 53%),
+    linear-gradient(#b98755, #9d7043);
+  color: #fffaf0;
+  box-shadow:
+    inset 0 0 0 5px rgb(82 53 32 / 15%),
+    0 5px 10px rgb(53 41 29 / 16%);
+}
+
+/* Suitcase handle */
+.category-work .category-card::before {
+  position: absolute;
+  top: -15px;
+  left: 50%;
+  width: 36px;
+  height: 17px;
+  border: 5px solid #76583d;
+  border-bottom: 0;
+  border-radius: 9px 9px 0 0;
+  content: "";
+  transform: translateX(-50%);
+}
+
+/* Front clasp */
+.category-work .category-card::after {
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  width: 18px;
+  height: 13px;
+  border: 2px solid #76583d;
+  border-radius: 3px;
+  background: #ead39e;
+  content: "";
+  transform: translate(-50%, -50%);
+}
+
+.category-work .category-label,
+.category-work .category-card strong,
+.category-work .category-description {
+  position: relative;
+  z-index: 1;
+  width: fit-content;
+  padding: 0.12rem 0.35rem;
+  border-radius: 3px;
+  background: rgb(71 48 31 / 78%);
+  color: #fffaf0;
+}
+
+.category-work input:checked + .category-card {
+  border-color: #493522;
+  box-shadow:
+    0 0 0 3px rgb(118 88 61 / 22%),
+    inset 0 0 0 5px rgb(82 53 32 / 15%),
+    0 5px 10px rgb(53 41 29 / 16%);
+}
+
+/* Work preview: larger suitcase-inspired surface */
+.paper-work {
+  position: relative;
+  overflow: visible;
+  margin-top: 1rem;
+  padding-top: 2.5rem;
+  border: 3px solid #76583d;
+  border-radius: 14px;
+  background:
+    linear-gradient(90deg, transparent 48%, rgb(234 211 158 / 85%) 48% 52%, transparent 52%),
+    linear-gradient(145deg, #b98755, #91663e);
+  color: #fffaf0;
+  box-shadow:
+    inset 0 0 0 8px rgb(82 53 32 / 16%),
+    0 8px 18px rgb(53 41 29 / 17%);
+}
+
+/* Suitcase handle above the preview */
+.paper-work::before {
+  position: absolute;
+  top: -19px;
+  left: 50%;
+  width: 58px;
+  height: 22px;
+  border: 6px solid #76583d;
+  border-bottom: 0;
+  border-radius: 12px 12px 0 0;
+  content: "";
+  transform: translateX(-50%);
+}
+
+/* Preview clasp */
+.paper-work::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  width: 22px;
+  height: 16px;
+  border: 2px solid #76583d;
+  border-radius: 4px;
+  background: #ead39e;
+  content: "";
+  transform: translate(-50%, -50%);
+}
+
+.paper-work .paper-content {
+  position: relative;
+  z-index: 1;
+  padding: 1.25rem;
+  border: 1px solid rgb(118 88 61 / 35%);
+  border-radius: 8px;
+  background: rgb(255 250 240 / 94%);
+  color: #3d3024;
+}
+
+/* Apply the theme variables to only the six new category cards */
+.category-events .category-card,
+.category-gift-ideas .category-card,
+.category-personal .category-card,
+.category-shopping .category-card,
+.category-travel .category-card,
+.category-work .category-card {
+  border-color: var(--theme-line);
+  background: var(--theme-bg);
+  color: var(--theme-ink);
+}
+
+.category-events input:checked + .category-card,
+.category-gift-ideas input:checked + .category-card,
+.category-personal input:checked + .category-card,
+.category-shopping input:checked + .category-card,
+.category-travel input:checked + .category-card,
+.category-work input:checked + .category-card {
+  border-color: var(--theme-ink);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--theme-ink) 18%, transparent);
+}
+
+/* Apply the same theme to the preview for each new category */
+.paper-events,
+.paper-gift-ideas,
+.paper-personal,
+.paper-shopping,
+.paper-travel,
+.paper-work {
+  border-color: var(--theme-line);
+  background-color: var(--theme-bg);
+  color: var(--theme-ink);
+}
