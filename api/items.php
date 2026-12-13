@@ -89,16 +89,22 @@
         $unit = isset($data['unit']) && trim($data['unit']) !== '' ? trim($data['unit']) : 'pcs';
         $description = isset($data['description']) && trim($data['description']) !== '' ? trim($data['description']) : null;
         $priority = $data['priority'] ?? 'Medium';
+        $status = $data['status'] ?? 'Pending';
         $dueDate = isset($data['due_date']) && trim($data['due_date']) !== '' ? trim($data['due_date']) : null;
         $notes = isset($data['notes']) && trim($data['notes']) !== '' ? trim($data['notes']) : null;
         $assignedToUserId = isset($data['assigned_to_user_id']) && $data['assigned_to_user_id'] !== '' ? (int)$data['assigned_to_user_id'] : null;
         $isRecurring = !empty($data['is_recurring']) ? 1 : 0;
         $recurringFrequency = $data['recurring_frequency'] ?? null;
 
-        // Validate priority and recurring frequency
+        // Validate priority, status, and recurring frequency
         $allowedPriorities = ['Low', 'Medium', 'High'];
         if (!in_array($priority, $allowedPriorities, true)) {
             $priority = 'Medium';
+        }
+
+        $allowedStatuses = ['Pending', 'Completed'];
+        if (!in_array($status, $allowedStatuses, true)) {
+            $status = 'Pending';
         }
 
         $allowedFrequencies = ['Daily', 'Weekly', 'Monthly'];
@@ -114,7 +120,7 @@
 
         $result = $itemController->createItem(
             $userId, $listId, $name, $quantity, $unit, $description, 
-            $priority, $dueDate, $notes, $assignedToUserId, $isRecurring, $recurringFrequency
+            $priority, $dueDate, $notes, $assignedToUserId, $isRecurring, $recurringFrequency, $status
         );
 
         // Return 200 if merged into an existing item, 201 if newly created

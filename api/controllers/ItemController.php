@@ -187,28 +187,31 @@
         }
 
 
-
         // Create a new item or merge quantity
         public function createItem(int $userId, int $listId, string $name, float $quantity = 1.00, string $unit = 'pcs',
             ?string $description = null, string $priority = 'Medium', ?string $dueDate = null, ?string $notes = null,
             ?int $assignedToUserId = null,
-            int $isRecurring = 0, ?string $recurringFrequency = null): ?array{
+            int $isRecurring = 0, ?string $recurringFrequency = null, string $status = 'Pending'): ?array{
 
             $role = $this->getUserRoleOnList($userId, $listId);
             if ($role !== 'owner' && $role !== 'editor') {
                 return null;
             }
 
-        // Smart deduplication: check if a Pending item with the same name and unit exists on this list
-        $checkStmt = $this->db->prepare(
-            "SELECT id, quantity FROM items WHERE list_id = :list_id 
-                AND status = 'Pending' AND LOWER(name) = LOWER(:name) AND LOWER(unit) = LOWER(:unit) LIMIT 1"
-        );
-        $checkStmt->execute([
-            'list_id' => $listId,
-            'name' => $name,
-            'unit' => $unit
-        ]);
+            // Normalize initial status (only Pending or Completed allowed on creation)
+            $status = ($status === 'Completed') ? 'Completed' : 'Pending';
+
+            // Smart deduplication: check if an item with the same name, unit, and status exists on this list
+            $checkStmt = $this->db->prepare(
+                "SELECT id, quantity FROM items WHERE list_id = :list_id 
+                    AND status = :status AND LOWER(name) = LOWER(:name) AND LOWER(unit) = LOWER(:unit) LIMIT 1"
+            );
+            $checkStmt->execute([
+                'list_id' => $listId,
+                'status' => $status,
+                'name' => $name,
+                'unit' => $unit
+            ]);
             $existing = $checkStmt->fetch();
 
             // Merge quantities instead of creating a duplicate item
@@ -225,13 +228,12 @@
                 ];
             }
 
-            // Determine status based on due_date
-            $status = 'Pending';
-            if($dueDate !== null && strtotime($dueDate) < time()){
+            // Determine status based on due_date (only for Pending items)
+            if($status === 'Pending' && $dueDate !== null && strtotime($dueDate) < time()){
                 $status = 'Overdue';
             }
 
-            // Insert new items in to the database
+            // Insert new item into the database
             $stmt = $this->db->prepare(
                 "INSERT INTO items (
                     list_id, assigned_to_user_id, name, description, quantity, unit, 
