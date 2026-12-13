@@ -54,7 +54,6 @@ function updatePaperPreview(categoryId, categoryName) {
 
   const builtInPaperClass = paperClassByCategory[categoryId];
 
-  // Keep the original paper styles for the built-in categories.
   if (builtInPaperClass) {
     paperPreview.classList.remove("paper-custom", ...customPaperClasses);
     paperPreview.classList.remove(
@@ -116,13 +115,11 @@ async function loadCategories() {
     const label = document.createElement("label");
     label.className = "category-option";
 
-    // Preserve existing category-option styling for built-in categories.
     const builtInOptionClass = optionClassByCategory[id];
     if (builtInOptionClass) {
       label.classList.add(builtInOptionClass);
     }
 
-    // Add a theme class to each of the six named custom categories.
     const theme = getCategoryTheme(name);
     if (theme) {
       label.classList.add(`category-${theme}`);
@@ -165,6 +162,35 @@ async function loadCategories() {
   updatePaperPreview(firstCategory.id, firstCategory.name);
 }
 
+function addQuantityInput(row) {
+  let quantityInput = row.querySelector('input[name="item_quantities[]"]');
+
+  if (!quantityInput) {
+    quantityInput = document.createElement("input");
+    quantityInput.type = "number";
+    quantityInput.name = "item_quantities[]";
+    quantityInput.min = "1";
+    quantityInput.step = "1";
+    quantityInput.value = "1";
+    quantityInput.className = "item-quantity-input";
+    quantityInput.setAttribute("aria-label", "Item quantity");
+
+    const nameInput = row.querySelector('input[name="items[]"]');
+
+    if (nameInput) {
+      nameInput.insertAdjacentElement("afterend", quantityInput);
+    } else {
+      row.appendChild(quantityInput);
+    }
+  }
+
+  if (!quantityInput.value || Number(quantityInput.value) < 1) {
+    quantityInput.value = "1";
+  }
+
+  return quantityInput;
+}
+
 function updateItemRows() {
   if (!itemInputs) return;
 
@@ -176,6 +202,9 @@ function updateItemRows() {
     const removeButton = row.querySelector(".remove-item-button");
     const itemNumber = index + 1;
 
+    // Remove the old decorative check, if the row came from the HTML.
+    row.querySelector(".paper-checkbox")?.remove();
+
     if (input) {
       input.id = `item-${itemNumber}`;
     }
@@ -185,8 +214,12 @@ function updateItemRows() {
       label.textContent = `Item ${itemNumber}`;
     }
 
+    addQuantityInput(row);
+
     if (removeButton) {
+      removeButton.textContent = "×";
       removeButton.setAttribute("aria-label", `Remove item ${itemNumber}`);
+      removeButton.title = `Remove item ${itemNumber}`;
     }
   });
 }
@@ -197,10 +230,6 @@ function addItemRow() {
   const row = document.createElement("div");
   row.className = "item-input-row";
 
-  const checkbox = document.createElement("span");
-  checkbox.className = "paper-checkbox";
-  checkbox.setAttribute("aria-hidden", "true");
-
   const label = document.createElement("label");
   label.className = "visually-hidden";
 
@@ -210,13 +239,23 @@ function addItemRow() {
   input.maxLength = 200;
   input.placeholder = "Write an item";
 
+  const quantityInput = document.createElement("input");
+  quantityInput.type = "number";
+  quantityInput.name = "item_quantities[]";
+  quantityInput.min = "1";
+  quantityInput.step = "1";
+  quantityInput.value = "1";
+  quantityInput.className = "item-quantity-input";
+  quantityInput.setAttribute("aria-label", "Item quantity");
+
   const removeButton = document.createElement("button");
   removeButton.type = "button";
   removeButton.className = "remove-item-button";
   removeButton.setAttribute("aria-label", "Remove item");
+  removeButton.title = "Remove item";
   removeButton.textContent = "×";
 
-  row.append(checkbox, label, input, removeButton);
+  row.append(label, input, quantityInput, removeButton);
   itemInputs.appendChild(row);
 
   updateItemRows();
@@ -260,6 +299,14 @@ itemInputs?.addEventListener("click", (event) => {
       input.focus();
     }
 
+    const quantityInput = rows[0].querySelector(
+      'input[name="item_quantities[]"]',
+    );
+
+    if (quantityInput) {
+      quantityInput.value = "1";
+    }
+
     return;
   }
 
@@ -281,9 +328,22 @@ form?.addEventListener("submit", async (event) => {
   const description =
     String(formData.get("description") || "").trim() || null;
 
-  const items = [...form.querySelectorAll('input[name="items[]"]')]
-    .map((input) => input.value.trim())
-    .filter(Boolean);
+  const itemRows = [...form.querySelectorAll(".item-input-row")]
+    .map((row) => {
+      const itemName = row.querySelector('input[name="items[]"]')?.value.trim() || "";
+      const rawQuantity = Number(
+        row.querySelector('input[name="item_quantities[]"]')?.value || 1,
+      );
+
+      return {
+        name: itemName,
+        quantity:
+          Number.isFinite(rawQuantity) && rawQuantity >= 1
+            ? rawQuantity
+            : 1,
+      };
+    })
+    .filter((item) => item.name);
 
   try {
     if (!name) {
@@ -306,10 +366,12 @@ form?.addEventListener("submit", async (event) => {
       throw new Error("The server did not return the new list ID.");
     }
 
-    for (const itemName of items) {
+    for (const item of itemRows) {
       await postJson(ITEMS_API_URL, {
         list_id: listId,
-        name: itemName,
+        name: item.name,
+        quantity: item.quantity,
+        unit: "x",
       });
     }
 

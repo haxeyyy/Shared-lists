@@ -75,7 +75,6 @@ function getCategoryClass(list) {
   }
 }
 
-
 function getCategoryName(list) {
   switch (Number(list.category_id)) {
     case 1:
@@ -103,21 +102,29 @@ function getCategoryName(list) {
 
 function addTextElement(parent, tag, className, text) {
   const element = document.createElement(tag);
-  if (className) element.className = className;
+
+  if (className) {
+    element.className = className;
+  }
+
   element.textContent = text;
   parent.appendChild(element);
+
   return element;
 }
 
 function addIconButton(parent, symbol, label, className, handler) {
   const button = document.createElement("button");
+
   button.type = "button";
   button.className = className;
   button.textContent = symbol;
   button.setAttribute("aria-label", label);
   button.title = label;
   button.addEventListener("click", handler);
+
   parent.appendChild(button);
+
   return button;
 }
 
@@ -125,7 +132,7 @@ function itemPayload(item, overrides = {}) {
   return {
     name: overrides.name ?? item.name ?? "",
     quantity: Number(item.quantity ?? 1),
-    unit: item.unit || "pcs",
+    unit: item.unit || "x",
     description: item.description ?? null,
     priority: item.priority || "Medium",
     status: overrides.status ?? item.status ?? "Pending",
@@ -142,7 +149,10 @@ async function saveItem(item, overrides) {
 }
 
 function updateFooter(items, footer) {
-  const completed = items.filter((item) => item.status === "Completed").length;
+  const completed = items.filter(
+    (item) => item.status === "Completed",
+  ).length;
+
   footer.textContent = `${completed} of ${items.length} items completed`;
 }
 
@@ -164,8 +174,16 @@ function makeItemRow(item, items, footer) {
     "item-name",
     item.name || "Unnamed item",
   );
+
   name.title = "Click to edit";
   name.tabIndex = 0;
+
+  addTextElement(
+    row,
+    "span",
+    "item-quantity",
+    `${Number(item.quantity ?? 1)} ${item.unit || "x"}`,
+  );
 
   async function editName() {
     if (row.querySelector(".item-edit-input")) return;
@@ -214,6 +232,7 @@ function makeItemRow(item, items, footer) {
   }
 
   name.addEventListener("click", editName);
+
   name.addEventListener("keydown", (event) => {
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
@@ -224,6 +243,7 @@ function makeItemRow(item, items, footer) {
   checkbox.addEventListener("change", async () => {
     const oldStatus = item.status || "Pending";
     const newStatus = checkbox.checked ? "Completed" : "Pending";
+
     checkbox.disabled = true;
 
     try {
@@ -254,7 +274,9 @@ function makeItemRow(item, items, footer) {
         );
 
         const index = items.indexOf(item);
-        if (index !== -1) items.splice(index, 1);
+        if (index !== -1) {
+          items.splice(index, 1);
+        }
 
         row.remove();
         updateFooter(items, footer);
@@ -265,45 +287,109 @@ function makeItemRow(item, items, footer) {
   );
 
   row.prepend(checkbox);
+
   return row;
 }
 
 async function addItemToList(list, items, itemsContainer, footer) {
-  const name = window.prompt("New item name:");
-  if (name === null) return;
+  if (itemsContainer.querySelector(".new-item-row")) return;
 
-  const trimmedName = name.trim();
-  if (!trimmedName) {
-    window.alert("Item name cannot be empty.");
-    return;
+  const row = document.createElement("div");
+  row.className = "item new-item-row";
+
+  const input = document.createElement("input");
+  input.type = "text";
+  input.maxLength = 200;
+  input.placeholder = "Write an item";
+  input.setAttribute("aria-label", "New item name");
+
+  const preview = addTextElement(row, "span", "item-name", "");
+  preview.hidden = true;
+
+  const quantityPreview = addTextElement(
+    row,
+    "span",
+    "item-quantity",
+    "1 x",
+  );
+  quantityPreview.hidden = true;
+
+  row.appendChild(input);
+  itemsContainer.appendChild(row);
+  input.focus();
+
+  let finished = false;
+
+  function cancel() {
+    if (finished) return;
+    finished = true;
+    row.remove();
   }
 
-  try {
-    const data = await requestJson(ITEMS_API_URL, {
-      method: "POST",
-      body: JSON.stringify({
-        list_id: Number(list.id),
-        name: trimmedName,
-      }),
-    });
+  async function save() {
+    if (finished) return;
 
-    const newItem = {
-      id: data.id,
-      name: trimmedName,
-      quantity: 1,
-      unit: "pcs",
-      description: null,
-      priority: "Medium",
-      status: "Pending",
-    };
+    const name = input.value.trim();
 
-    items.push(newItem);
-    itemsContainer.appendChild(makeItemRow(newItem, items, footer));
-    updateFooter(items, footer);
-  } catch (error) {
-    window.alert(error.message || "Could not add the item.");
+    if (!name) {
+      cancel();
+      return;
+    }
+
+    finished = true;
+    input.disabled = true;
+
+    try {
+      await requestJson(ITEMS_API_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          list_id: Number(list.id),
+          name,
+          quantity: 1,
+          unit: "x",
+        }),
+      });
+
+      const itemData = await requestJson(
+        `${ITEMS_API_URL}?list_id=${encodeURIComponent(list.id)}`,
+      );
+
+      const updatedItems = Array.isArray(itemData.items)
+        ? itemData.items
+        : [];
+
+      items.splice(0, items.length, ...updatedItems);
+      itemsContainer.replaceChildren();
+
+      for (const item of items) {
+        itemsContainer.appendChild(makeItemRow(item, items, footer));
+      }
+
+      updateFooter(items, footer);
+    } catch (error) {
+      row.remove();
+      window.alert(error.message || "Could not add the item.");
+    }
   }
+
+  input.addEventListener("input", () => {
+    const value = input.value.trim();
+    preview.textContent = value;
+    preview.hidden = !value;
+    quantityPreview.hidden = !value;
+  });
+
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      save();
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      cancel();
+    }
+  });
 }
+
 
 function renderList(list) {
   const card = document.createElement("article");
@@ -316,6 +402,7 @@ function renderList(list) {
 
   const titleRow = document.createElement("div");
   titleRow.className = "list-title-row";
+
   addTextElement(titleRow, "h2", "", list.name || "Untitled list");
 
   addIconButton(
@@ -400,6 +487,7 @@ async function loadLists() {
         const itemData = await requestJson(
           `${ITEMS_API_URL}?list_id=${encodeURIComponent(list.id)}`,
         );
+
         list.items = Array.isArray(itemData.items) ? itemData.items : [];
       } catch (error) {
         console.error(`Could not load items for list ${list.id}:`, error);
@@ -410,12 +498,14 @@ async function loadLists() {
     }
   } catch (error) {
     listGrid.replaceChildren();
+
     addTextElement(
       listGrid,
       "p",
       "",
       "Could not load your lists. Please try again.",
     );
+
     console.error("Could not load lists:", error);
   }
 }
