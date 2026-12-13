@@ -333,26 +333,50 @@
         }
 
 
-        // Delete an item from a list
-        public function deleteItem(int $userId, int $itemId): bool{
-            $stmt = $this->db->prepare("SELECT list_id FROM items WHERE id = :item_id");
+        // Delete an item completely or decrement its quantity by a given amount
+        public function deleteItem(int $userId, int $itemId, ?float $quantityToRemove = null): ?array {
+            $stmt = $this->db->prepare("SELECT list_id, quantity FROM items WHERE id = :item_id");
             $stmt->execute(['item_id' => $itemId]);
             $item = $stmt->fetch();
 
-            if(!$item){
-                return false;
+            if (!$item) {
+                return null;
             }
 
             $role = $this->getUserRoleOnList($userId, (int)$item['list_id']);
-            if($role !== 'owner' && $role !== 'editor'){
-                return false;
+            if ($role !== 'owner' && $role !== 'editor') {
+                return null;
             }
 
-            // Remove an item
+            $currentQuantity = (float)$item['quantity'];
+
+            // Decrement quantity if a positive amount smaller than current quantity is specified
+            if ($quantityToRemove !== null && $quantityToRemove > 0 && $currentQuantity > $quantityToRemove) {
+                $newQuantity = $currentQuantity - $quantityToRemove;
+                $stmt = $this->db->prepare("UPDATE items SET quantity = :quantity WHERE id = :item_id");
+                $stmt->execute([
+                    'quantity' => $newQuantity,
+                    'item_id' => $itemId
+                ]);
+
+                return [
+                    'deleted' => false,
+                    'remaining_quantity' => $newQuantity
+                ];
+            }
+
+            // Otherwise remove the item record completely
             $stmt = $this->db->prepare("DELETE FROM items WHERE id = :item_id");
             $stmt->execute(['item_id' => $itemId]);
-            return $stmt->rowCount() > 0;
 
+            if ($stmt->rowCount() === 0) {
+                return null;
+            }
+
+            return [
+                'deleted' => true,
+                'remaining_quantity' => 0
+            ];
         }
 
     }

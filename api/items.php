@@ -192,7 +192,7 @@
         exit;
     }
 
-    // Delete an item by ID
+    // Delete an item by ID or decrement its quantity
     if ($method === 'DELETE') {
         $itemId = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 
@@ -202,15 +202,30 @@
             exit;
         }
 
-        $deleted = $itemController->deleteItem($userId, $itemId);
+        $quantityToRemove = null;
+        if (isset($_GET['quantity']) && $_GET['quantity'] !== '') {
+            if (!is_numeric($_GET['quantity']) || (float)$_GET['quantity'] <= 0) {
+                http_response_code(400);
+                echo json_encode(['error' => 'Quantity to remove must be a positive number']);
+                exit;
+            }
+            $quantityToRemove = (float)$_GET['quantity'];
+        }
 
-        if ($deleted) {
-            http_response_code(200);
-            echo json_encode(['message' => 'Item deleted']);
-        } else {
+        $result = $itemController->deleteItem($userId, $itemId, $quantityToRemove);
+
+        if ($result === null) {
             http_response_code(403);
             echo json_encode(['error' => 'Item not found or access denied']);
+            exit;
         }
+
+        http_response_code(200);
+        echo json_encode([
+            'message' => $result['deleted'] ? 'Item deleted' : 'Item quantity decreased',
+            'deleted' => $result['deleted'],
+            'remaining_quantity' => $result['remaining_quantity']
+        ]);
         exit;
     }
 
