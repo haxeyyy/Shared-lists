@@ -484,6 +484,14 @@
   font-size: 12px;
 }
 
+.dashboard-page a:focus-visible,
+.dashboard-page button:focus-visible,
+.dashboard-page summary:focus-visible,
+.dashboard-page input:focus-visible {
+  outline: 3px solid #04AA6D;
+  outline-offset: 3px;
+}
+
 .dashboard-page .list-footer {
   padding: 11px 18px;
   border-top: 1px solid #eeeae1;

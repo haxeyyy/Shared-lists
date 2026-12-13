@@ -178,12 +178,13 @@ function makeItemRow(item, items, footer) {
   name.title = "Click to edit";
   name.tabIndex = 0;
 
-  addTextElement(
-    row,
-    "span",
-    "item-quantity",
-    `${Number(item.quantity ?? 1)} ${item.unit || "x"}`,
-  );
+  const quantityElement = addTextElement(
+  row,
+  "span",
+  "item-quantity",
+  `${Number(item.quantity ?? 1)} ${item.unit || "x"}`,
+);
+
 
   async function editName() {
     if (row.querySelector(".item-edit-input")) return;
@@ -241,23 +242,77 @@ function makeItemRow(item, items, footer) {
   });
 
   checkbox.addEventListener("change", async () => {
-    const oldStatus = item.status || "Pending";
-    const newStatus = checkbox.checked ? "Completed" : "Pending";
+  const currentQuantity = Number(item.quantity ?? 1);
+  const unit = item.unit || "x";
 
+  // Unchecking a completed item changes it back to Pending.
+  if (!checkbox.checked) {
     checkbox.disabled = true;
 
     try {
-      await saveItem(item, { status: newStatus });
-      row.classList.toggle("done", checkbox.checked);
+      await saveItem(item, { status: "Pending" });
+      row.classList.remove("done");
       updateFooter(items, footer);
     } catch (error) {
-      checkbox.checked = oldStatus === "Completed";
-      row.classList.toggle("done", checkbox.checked);
+      checkbox.checked = true;
       window.alert(error.message || "Could not update item status.");
     } finally {
       checkbox.disabled = false;
     }
-  });
+
+    return;
+  }
+
+  const entered = window.prompt(
+    `How many ${unit} of "${item.name}" are you checking off?`,
+    String(currentQuantity),
+  );
+
+  if (entered === null) {
+    checkbox.checked = false;
+    return;
+  }
+
+  const checkedQuantity = Number(entered);
+
+  if (
+    !Number.isFinite(checkedQuantity) ||
+    checkedQuantity <= 0 ||
+    checkedQuantity > currentQuantity
+  ) {
+    checkbox.checked = false;
+    window.alert(
+      `Enter a quantity greater than 0 and no more than ${currentQuantity}.`,
+    );
+    return;
+  }
+
+  checkbox.disabled = true;
+
+  try {
+    if (checkedQuantity === currentQuantity) {
+      await saveItem(item, { status: "Completed" });
+      row.classList.add("done");
+    } else {
+      const result = await requestJson(
+        `${ITEMS_API_URL}?id=${encodeURIComponent(item.id)}&quantity=${encodeURIComponent(checkedQuantity)}`,
+        { method: "DELETE" },
+      );
+
+      item.quantity = Number(result.remaining_quantity);
+      quantityElement.textContent = `${item.quantity} ${unit}`;
+      checkbox.checked = false;
+    }
+
+    updateFooter(items, footer);
+  } catch (error) {
+    checkbox.checked = false;
+    window.alert(error.message || "Could not check off that quantity.");
+  } finally {
+    checkbox.disabled = false;
+  }
+});
+
 
   addIconButton(
     row,
@@ -302,17 +357,6 @@ async function addItemToList(list, items, itemsContainer, footer) {
   input.maxLength = 200;
   input.placeholder = "Write an item";
   input.setAttribute("aria-label", "New item name");
-
-  const preview = addTextElement(row, "span", "item-name", "");
-  preview.hidden = true;
-
-  const quantityPreview = addTextElement(
-    row,
-    "span",
-    "item-quantity",
-    "1 x",
-  );
-  quantityPreview.hidden = true;
 
   row.appendChild(input);
   itemsContainer.appendChild(row);
@@ -371,13 +415,6 @@ async function addItemToList(list, items, itemsContainer, footer) {
       window.alert(error.message || "Could not add the item.");
     }
   }
-
-  input.addEventListener("input", () => {
-    const value = input.value.trim();
-    preview.textContent = value;
-    preview.hidden = !value;
-    quantityPreview.hidden = !value;
-  });
 
   input.addEventListener("keydown", (event) => {
     if (event.key === "Enter") {
