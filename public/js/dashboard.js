@@ -242,11 +242,10 @@ function makeItemRow(item, items, footer) {
   });
 
   checkbox.addEventListener("change", async () => {
-  const currentQuantity = Number(item.quantity ?? 1);
   const unit = item.unit || "x";
 
-  // Unchecking a completed item changes it back to Pending.
-  if (!checkbox.checked) {
+  // Unchecking a completed line changes it back to Pending.
+  if (item.status === "Completed" && !checkbox.checked) {
     checkbox.disabled = true;
 
     try {
@@ -263,6 +262,10 @@ function makeItemRow(item, items, footer) {
     return;
   }
 
+  // Only pending items ask how much to check off.
+  if (!checkbox.checked) return;
+
+  const currentQuantity = Number(item.quantity ?? 1);
   const entered = window.prompt(
     `How many ${unit} of "${item.name}" are you checking off?`,
     String(currentQuantity),
@@ -290,18 +293,51 @@ function makeItemRow(item, items, footer) {
   checkbox.disabled = true;
 
   try {
-    if (checkedQuantity === currentQuantity) {
-      await saveItem(item, { status: "Completed" });
-      row.classList.add("done");
-    } else {
-      const result = await requestJson(
-        `${ITEMS_API_URL}?id=${encodeURIComponent(item.id)}&quantity=${encodeURIComponent(checkedQuantity)}`,
-        { method: "DELETE" },
-      );
+    // Keep a reference before the row might be removed.
+    const itemsContainer = row.parentElement;
 
+    // Add the amount to the Completed item.
+    await requestJson(ITEMS_API_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        list_id: Number(item.list_id),
+        name: item.name,
+        quantity: checkedQuantity,
+        unit,
+        status: "Completed",
+      }),
+    });
+
+    // Remove the checked amount from the Pending item.
+    const result = await requestJson(
+      `${ITEMS_API_URL}?id=${encodeURIComponent(item.id)}&quantity=${encodeURIComponent(checkedQuantity)}`,
+      { method: "DELETE" },
+    );
+
+    if (result.deleted) {
+      const index = items.indexOf(item);
+      if (index !== -1) items.splice(index, 1);
+      row.remove();
+    } else {
       item.quantity = Number(result.remaining_quantity);
       quantityElement.textContent = `${item.quantity} ${unit}`;
       checkbox.checked = false;
+    }
+
+    // Reload and rebuild the visible items.
+    const itemData = await requestJson(
+      `${ITEMS_API_URL}?list_id=${encodeURIComponent(item.list_id)}`,
+    );
+    const updatedItems = Array.isArray(itemData.items) ? itemData.items : [];
+
+    items.splice(0, items.length, ...updatedItems);
+
+    if (itemsContainer) {
+      itemsContainer.replaceChildren();
+
+      for (const updatedItem of items) {
+        itemsContainer.appendChild(makeItemRow(updatedItem, items, footer));
+      }
     }
 
     updateFooter(items, footer);
@@ -312,7 +348,6 @@ function makeItemRow(item, items, footer) {
     checkbox.disabled = false;
   }
 });
-
 
   addIconButton(
     row,
@@ -358,7 +393,15 @@ async function addItemToList(list, items, itemsContainer, footer) {
   input.placeholder = "Write an item";
   input.setAttribute("aria-label", "New item name");
 
-  row.appendChild(input);
+  const quantityInput = document.createElement("input");
+  quantityInput.type = "number";
+  quantityInput.min = "0.01";
+  quantityInput.step = "any";
+  quantityInput.value = "1";
+  quantityInput.className = "item-quantity-input";
+  quantityInput.setAttribute("aria-label", "Item quantity");
+
+  row.append(input, quantityInput);
   itemsContainer.appendChild(row);
   input.focus();
 
@@ -374,14 +417,21 @@ async function addItemToList(list, items, itemsContainer, footer) {
     if (finished) return;
 
     const name = input.value.trim();
-
     if (!name) {
       cancel();
       return;
     }
 
+    const quantity = Number(quantityInput.value);
+    if (!Number.isFinite(quantity) || quantity <= 0) {
+      window.alert("Enter a quantity greater than 0.");
+      quantityInput.focus();
+      return;
+    }
+
     finished = true;
     input.disabled = true;
+    quantityInput.disabled = true;
 
     try {
       await requestJson(ITEMS_API_URL, {
@@ -389,7 +439,7 @@ async function addItemToList(list, items, itemsContainer, footer) {
         body: JSON.stringify({
           list_id: Number(list.id),
           name,
-          quantity: 1,
+          quantity,
           unit: "x",
         }),
       });
@@ -417,6 +467,16 @@ async function addItemToList(list, items, itemsContainer, footer) {
   }
 
   input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      save();
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      cancel();
+    }
+  });
+
+  quantityInput.addEventListener("keydown", (event) => {
     if (event.key === "Enter") {
       event.preventDefault();
       save();
